@@ -1,7 +1,7 @@
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
-const test = require('ava')
+const test = require('ava').default
 const Jamsite = require('../lib/jamsite')
 const { isLiteralPath, urlToFilePath } = require('../lib/build')
 

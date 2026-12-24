@@ -1,4 +1,4 @@
-const test = require('ava')
+const test = require('ava').default
 const objectGet = require('../../lib/page-template/object-get')
 
 test('supports handlebars dot-path style', (t) => {
