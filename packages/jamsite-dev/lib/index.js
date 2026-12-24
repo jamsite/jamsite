@@ -1,3 +1,4 @@
+const http = require('http')
 const { micro, getRequestHandler } = require('@jamsite/jamsite')
 const bs = require('browser-sync').create()
 const JamsiteDev = require('./jamsite-dev')
@@ -10,7 +11,7 @@ module.exports.start = function start (jamsiteDev) {
 
   jamsiteDev.start()
   bs.init(config.bs)
-  micro(jamsiteHandler).listen(config.server)
+  http.createServer(micro.serve(jamsiteHandler)).listen(config.server)
   jamsiteDev.on('update', () => bs.reload())
 }
 
