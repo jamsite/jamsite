@@ -1,7 +1,7 @@
 const http = require('http')
 const path = require('path')
 const { spawn } = require('child_process')
-const test = require('ava')
+const test = require('ava').default
 
 const START_SCRIPT = path.join(__dirname, 'fixtures', 'start-site.js')
 
