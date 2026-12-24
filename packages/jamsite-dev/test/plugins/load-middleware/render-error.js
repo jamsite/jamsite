@@ -1,4 +1,4 @@
-const test = require('ava')
+const test = require('ava').default
 const renderError = require('../../../lib/plugins/load-middleware/render-error')
 
 test('renders error', (t) => {

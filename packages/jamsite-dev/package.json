@@ -18,18 +18,40 @@
   ],
   "author": "Aleksandr Tsertkov <tsertkov@gmail.com>",
   "license": "MIT",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
   "dependencies": {
-    "@jamsite/jamsite": "^0.0.31",
-    "browser-sync": "^2.26.12",
-    "micro": "^9.3.4",
+    "@jamsite/jamsite": "^0.0.32",
+    "browser-sync": "^3.0.4",
+    "micro": "^10.0.2",
     "micro-visualize": "^3.0.1",
-    "pretty-error": "^2.1.1"
+    "pretty-error": "^4.0.0"
   },
   "devDependencies": {
-    "ava": "^3.13.0",
-    "nyc": "^15.1.0",
-    "snazzy": "^8.0.0",
-    "standard": "^14.3.4"
+    "ava": "^8.6.1",
+    "nyc": "^18.0.0",
+    "snazzy": "^9.0.0",
+    "standard": "^17.1.2"
+  },
+  "overrides": {
+    "micro-visualize": {
+      "micro": "$micro"
+    },
+    "jsome": {
+      "yargs-parser": "^13.1.2"
+    },
+    "renderkid": {
+      "css-select": "^7.0.0",
+      "htmlparser2": "^12.0.0"
+    },
+    "@mapbox/node-pre-gyp": {
+      "tar": "^8.2.0"
+    },
+    "nyc": {
+      "glob": "^14.0.9",
+      "minimatch": "^11.0.22"
+    }
   },
   "ava": {
     "files": [
