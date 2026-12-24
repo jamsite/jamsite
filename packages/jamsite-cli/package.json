@@ -21,8 +21,8 @@
     "jamsite": "bin/jamsite.js"
   },
   "devDependencies": {
-    "snazzy": "^8.0.0",
-    "standard": "^14.3.4"
+    "snazzy": "^9.0.0",
+    "standard": "^17.1.2"
   },
   "ava": {
     "files": [
@@ -45,7 +45,7 @@
   },
   "homepage": "https://github.com/jamsite/jamsite-cli#readme",
   "dependencies": {
-    "dotenv": "^8.2.0",
-    "exec-sh": "^0.3.4"
+    "dotenv": "^18.0.10",
+    "exec-sh": "^0.4.0"
   }
 }

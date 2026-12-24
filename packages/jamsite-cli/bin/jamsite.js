@@ -2,7 +2,7 @@
 
 // read .env from cwd, this should be changed when jamsite
 // will allow specifying custom site path
-require('dotenv').config()
+require('dotenv').config({ quiet: true })
 
 function commandFromArgs (args) {
   if (!args.length) return false
