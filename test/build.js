@@ -61,12 +61,13 @@ test('pages win over public files with the same name', (t) => {
 
 test('copies public files', (t) => {
   const { dest, result } = t.context
-  t.is(read(dest, 'css', 'site.css'), 'body { margin: 0 }\n')
+  // compare with the fixture itself, git may check it out with CRLF on windows
+  t.is(read(dest, 'css', 'site.css'), read(FIXTURE, 'src', 'public', 'css', 'site.css'))
   t.is(result.publicFiles, 2)
 })
 
 test('keeps non-template pages as they are', (t) => {
-  t.is(read(t.context.dest, 'raw.txt'), 'raw {{not-rendered}}\n')
+  t.is(read(t.context.dest, 'raw.txt'), read(FIXTURE, 'src', 'pages', 'raw.txt'))
 })
 
 test('renders collection pages and literal rewrites', (t) => {
