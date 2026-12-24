@@ -1,4 +1,4 @@
-const test = require('ava')
+const test = require('ava').default
 const extractFrontmatter = require('../../lib/page-template/extract-frontmatter')
 
 test('empty data', (t) => {
