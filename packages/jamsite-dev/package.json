@@ -43,5 +43,9 @@
     "branches": 100,
     "functions": 100,
     "lines": 100
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jamsite/jamsite-dev.git"
   }
 }
