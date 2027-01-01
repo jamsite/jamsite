@@ -10,11 +10,18 @@ See [@jamsite/jamsite-dev](https://www.npmjs.com/package/@jamsite/jamsite-dev) f
 
 ## Usage
 
-Install `jamsite-cli` globally with `npm i -g @jamsite/jamsite-cli`.
+Jamsite needs Node.js 20.19+ or 22.12+.
 
-Execute `jamsite start` in a folder with site template (e.g. https://github.com/jamsite/site-starter-hello-world):
+Install `jamsite-cli` globally with `npm i -g @jamsite/jamsite-cli`, then create a site from a starter and start it:
 
-`% jamsite start`
+```bash
+% jamsite new my-site
+% cd my-site
+% npm install
+% jamsite start
+```
+
+`jamsite new my-site <template>` accepts other starters (`empty`, `webpack`, `rollup`) or any GitHub repository, see [jamsite-cli](https://github.com/jamsite/jamsite-cli).
 
 Open url from output in a browser:
 
@@ -52,30 +59,35 @@ A page that fails to render is reported and the rest of the site is still built.
 - :heavy_check_mark: config: error pages, headers, redirects, rewrite, etc.
 - :heavy_check_mark: save generated pages as static files
 - i18n concept (locale aware templates, locale aware data)
-- data explorer
+- :heavy_check_mark: data explorer (`jamsite data` repl)
 - fix premature ready event in chokidar
 
 ## Performance
 
+Measured on 2027-01-01 with `jamsite start` serving `hello-world.html` from [site-starter-hello-world](https://github.com/jamsite/site-starter-hello-world) (its `test-performance.sh`), jamsite 0.0.33, Node.js 22.23, autocannon 9, on a 4 vCPU Linux VM (Intel Xeon 2.10GHz) with autocannon running on the same machine:
+
 ```bash
-% ./test-performance.sh
+% autocannon -c 100 -d 40 -p 10 http://127.0.0.1:3000/hello-world.html
 Running 40s test @ http://127.0.0.1:3000/hello-world.html
 100 connections with 10 pipelining factor
 
-┌─────────┬──────┬──────┬───────┬───────┬─────────┬─────────┬───────────┐
-│ Stat    │ 2.5% │ 50%  │ 97.5% │ 99%   │ Avg     │ Stdev   │ Max       │
-├─────────┼──────┼──────┼───────┼───────┼─────────┼─────────┼───────────┤
-│ Latency │ 0 ms │ 0 ms │ 12 ms │ 13 ms │ 1.22 ms │ 3.67 ms │ 100.33 ms │
-└─────────┴──────┴──────┴───────┴───────┴─────────┴─────────┴───────────┘
-┌───────────┬─────────┬─────────┬─────────┬─────────┬─────────┬─────────┬─────────┐
-│ Stat      │ 1%      │ 2.5%    │ 50%     │ 97.5%   │ Avg     │ Stdev   │ Min     │
-├───────────┼─────────┼─────────┼─────────┼─────────┼─────────┼─────────┼─────────┤
-│ Req/Sec   │ 61663   │ 61663   │ 79167   │ 79743   │ 78612.4 │ 2769.29 │ 61650   │
-├───────────┼─────────┼─────────┼─────────┼─────────┼─────────┼─────────┼─────────┤
-│ Bytes/Sec │ 9.44 MB │ 9.44 MB │ 12.1 MB │ 12.2 MB │ 12 MB   │ 424 kB  │ 9.43 MB │
-└───────────┴─────────┴─────────┴─────────┴─────────┴─────────┴─────────┴─────────┘
+┌─────────┬───────┬───────┬───────┬───────┬─────────┬─────────┬────────┐
+│ Stat    │ 2.5%  │ 50%   │ 97.5% │ 99%   │ Avg     │ Stdev   │ Max    │
+├─────────┼───────┼───────┼───────┼───────┼─────────┼─────────┼────────┤
+│ Latency │ 10 ms │ 12 ms │ 24 ms │ 25 ms │ 16.5 ms │ 8.29 ms │ 614 ms │
+└─────────┴───────┴───────┴───────┴───────┴─────────┴─────────┴────────┘
+┌───────────┬─────────┬─────────┬─────────┬─────────┬──────────┬──────────┬─────────┐
+│ Stat      │ 1%      │ 2.5%    │ 50%     │ 97.5%   │ Avg      │ Stdev    │ Min     │
+├───────────┼─────────┼─────────┼─────────┼─────────┼──────────┼──────────┼─────────┤
+│ Req/Sec   │ 50,751  │ 50,751  │ 59,263  │ 63,487  │ 58,843.6 │ 2,439.75 │ 50,737  │
+├───────────┼─────────┼─────────┼─────────┼─────────┼──────────┼──────────┼─────────┤
+│ Bytes/Sec │ 16.5 MB │ 16.5 MB │ 19.3 MB │ 20.6 MB │ 19.1 MB  │ 794 kB   │ 16.5 MB │
+└───────────┴─────────┴─────────┴─────────┴─────────┴──────────┴──────────┴─────────┘
 
 Req/Bytes counts sampled once per second.
+# of samples: 40
 
-3144k requests in 40.05s, 481 MB read
+2355k requests in 40.02s, 765 MB read
 ```
+
+On the same machine jamsite 0.0.30 (2022, micro 9) served 60,021 req/s on average, so the dependency updates did not change throughput noticeably. The earlier ~79k req/s in this README came from different hardware and is not comparable.
