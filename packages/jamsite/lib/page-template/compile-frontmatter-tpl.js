@@ -1,4 +1,5 @@
 const objectGet = require('./object-get')
+const { isPromise, resolveAll } = require('./maybe-promise')
 
 const regex = /{{([^{]+?)}}/g
 
@@ -10,26 +11,21 @@ module.exports = function compileFrontmatterTpl (str) {
     return null
   }
 
-  return async (data, thisContext) => {
-    const result = []
-    const promises = []
+  // returns a promise only when one of the values is a promise
+  return (data, thisContext) => {
+    if (parsed.length === 1) {
+      return parsed[0](data, thisContext)
+    }
 
-    parsed.forEach((item, index) => {
-      if (typeof item === 'function') {
-        promises.push(
-          item(data, thisContext).then((value) => {
-            result[index] = value
-          })
-        )
-      } else {
-        result[index] = item
-      }
-    })
+    const values = resolveAll(parsed.map((item) =>
+      typeof item === 'function'
+        ? () => item(data, thisContext)
+        : () => item
+    ))
 
-    await Promise.all(promises)
-    return result.length === 1
-      ? result[0]
-      : result.join('')
+    return isPromise(values)
+      ? values.then((values) => values.join(''))
+      : values.join('')
   }
 }
 
@@ -57,14 +53,14 @@ function getParentPath (path) {
 }
 
 function interpolatorThis () {
-  return async (data, thisContext) => thisContext
+  return (data, thisContext) => thisContext
 }
 
 function interpolatorContext (name) {
   const thisPath = name.substring(5)
   const parentPath = getParentPath(thisPath)
 
-  return async (data, thisContext) => {
+  return (data, thisContext) => {
     let resolved = objectGet(thisContext, thisPath)
 
     if (typeof resolved === 'function') {
@@ -82,7 +78,7 @@ function interpolatorContext (name) {
 
 function interpolatorSimple (name) {
   const parentPath = getParentPath(name)
-  return async (data) => {
+  return (data) => {
     let resolved = objectGet(data, name)
     if (typeof resolved === 'function') {
       if (parentPath === null) {

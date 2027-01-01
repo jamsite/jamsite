@@ -8,6 +8,7 @@ const DataContext = require('./data-context')
 const Watcher = require('./watcher')
 const conventions = require('./jamsite-conventions')
 const buildSite = require('./build')
+const { isPromise } = require('./page-template/maybe-promise')
 
 const EVENT_READY = 'ready'
 
@@ -196,47 +197,44 @@ class Jamsite extends EventEmitter {
     )
   }
 
-  pageByUrl (url) {
-    // eslint-disable-next-line no-async-promise-executor
-    return new Promise(async (resolve, reject) => {
-      // wait unit jamsite is ready
-      if (!this.ready) {
-        await (new Promise((resolve) => this.on(EVENT_READY, resolve)))
+  async pageByUrl (url) {
+    // wait unit jamsite is ready
+    if (!this.ready) {
+      await (new Promise((resolve) => this.on(EVENT_READY, resolve)))
+    }
+
+    const match = this.router.matchUrl(url)
+    if (match === null) return null
+
+    const { pageTemplate, requestParams, thisContext } = match
+
+    let frontmatter = pageTemplate.resolveFrontmatter(
+      this.assemblePageData(url, requestParams),
+      thisContext
+    )
+    if (isPromise(frontmatter)) {
+      frontmatter = await frontmatter
+    }
+
+    const headers = assemblePageHeaders(pageTemplate.pageName, frontmatter.response)
+    const content = pageTemplate.noTemplate
+      ? pageTemplate.template
+      : pageTemplate.renderTemplate(
+        this.handlebars,
+        this.assemblePageData(url, requestParams, frontmatter)
+      )
+
+    return {
+      content,
+      setHeaders (response) {
+        if (frontmatter.response && frontmatter.response['status-code']) {
+          response.statusCode = frontmatter.response['status-code']
+        }
+        for (const name in headers) {
+          response.setHeader(name, headers[name])
+        }
       }
-
-      const match = this.router.matchUrl(url)
-      if (match === null) {
-        resolve(null)
-        return
-      }
-
-      const { pageTemplate, requestParams, thisContext } = match
-
-      try {
-        const frontmatter = await pageTemplate.assembleFrontmatter(
-          this.assemblePageData(url, requestParams),
-          thisContext
-        )
-
-        const headers = assemblePageHeaders(pageTemplate.pageName, frontmatter.response)
-        const pageData = this.assemblePageData(url, requestParams, frontmatter)
-        const content = pageTemplate.renderTemplate(this.handlebars, pageData)
-
-        resolve({
-          content,
-          setHeaders (response) {
-            if (frontmatter.response && frontmatter.response['status-code']) {
-              response.statusCode = frontmatter.response['status-code']
-            }
-            for (const name in headers) {
-              response.setHeader(name, headers[name])
-            }
-          }
-        })
-      } catch (err) {
-        reject(err)
-      }
-    })
+    }
   }
 }
 

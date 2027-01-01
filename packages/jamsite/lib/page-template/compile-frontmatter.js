@@ -1,6 +1,7 @@
 const compileFrontmatterTpl = require('./compile-frontmatter-tpl')
+const { isPromise, resolveAll } = require('./maybe-promise')
 
-const emptyFn = async () => { return {} }
+const emptyFn = () => { return {} }
 
 module.exports = function compileFrontmatter (frontmatter, repeaterKey = null) {
   if (frontmatter === null) return emptyFn
@@ -60,43 +61,38 @@ function createCompileFn (compiledFrontmatter, repeater) {
     }
 
     return Promise.all(
-      resolvedRepeater.map((thisContext) =>
-        resolveFrontmatter(compiledFrontmatter, data, thisContext).then((resolved) => {
-          // save given context withing resolved object
-          resolved.$thisContext = thisContext
-          return Promise.resolve(resolved)
-        })
-      )
+      resolvedRepeater.map(async (thisContext) => {
+        const resolved = await resolveFrontmatter(compiledFrontmatter, data, thisContext)
+        // save given context withing resolved object
+        resolved.$thisContext = thisContext
+        return resolved
+      })
     )
   }
 }
 
-async function resolveFrontmatter (compiledFrontmatter, data, thisContext) {
-  const resolved = Array.isArray(compiledFrontmatter) ? [] : {}
-  const promises = []
-
-  for (const key in compiledFrontmatter) {
+// returns a promise only when one of the values is a promise
+function resolveFrontmatter (compiledFrontmatter, data, thisContext) {
+  const keys = Object.keys(compiledFrontmatter)
+  const values = resolveAll(keys.map((key) => () => {
     const value = compiledFrontmatter[key]
 
     if (typeof value === 'function') {
-      // execute async resolver function
-      promises.push(
-        value(data, thisContext).then((resolvedValue) => {
-          resolved[key] = resolvedValue
-        })
-      )
-    } else if (value !== null && typeof value === 'object') {
-      // resolve nested object in frontmatter
-      promises.push(
-        resolveFrontmatter(value, data, thisContext).then((resolvedValue) => {
-          resolved[key] = resolvedValue
-        })
-      )
-    } else {
-      resolved[key] = value
+      // execute resolver function
+      return value(data, thisContext)
     }
+
+    return value !== null && typeof value === 'object'
+      // resolve nested object in frontmatter
+      ? resolveFrontmatter(value, data, thisContext)
+      : value
+  }))
+
+  const assemble = (values) => {
+    const resolved = Array.isArray(compiledFrontmatter) ? [] : {}
+    keys.forEach((key, index) => { resolved[key] = values[index] })
+    return resolved
   }
 
-  await Promise.all(promises)
-  return resolved
+  return isPromise(values) ? values.then(assemble) : assemble(values)
 }

@@ -27,6 +27,10 @@ Open url from output in a browser:
 
 `jamsite: Accepting connections on http://127.0.0.1:3000`
 
+## Static files
+
+`jamsite start` keeps files from `src/public/` up to 1 MB in memory (64 MB in total), so a changed file can take up to a second to show up. Set `static: { cache: false }` in `jamsite-config.js` to always read from disk. Development mode never caches.
+
 ## Static export
 
 `jamsite build` (or `jamsite.build()` programmatically) renders the site into the `dest/` folder:

@@ -52,6 +52,11 @@ module.exports = class PageTemplate {
   }
 
   async assembleFrontmatter (data, thisContext) {
+    return this.resolveFrontmatter(data, thisContext)
+  }
+
+  // returns a promise only when frontmatter uses async data
+  resolveFrontmatter (data, thisContext) {
     if (!this.compiledFrontmatterFn) {
       this.compiledFrontmatterFn = compileFrontmatter(this.parsedFrontmatter)
     }
