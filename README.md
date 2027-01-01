@@ -29,6 +29,20 @@ Jamsite needs Node.js 20.19+ or 22.12+. The latest LTS release is recommended.
 
 See [jamsite-cli](packages/jamsite-cli) for all commands and [jamsite](packages/jamsite) for static export.
 
+## Performance
+
+Requests per second on a 4 vCPU Linux VM with Node.js 26, one process unless noted:
+
+```
+Hello world, 2 processes  ████████████████████████████████████████ 172k
+Page with cache = 60      ███████████████████ 81k
+Hello world               ██████████████████ 76k
+Small template            ████████████ 50k
+27 KB static file         ███████████ 48k
+```
+
+See [jamsite](packages/jamsite#performance) for more numbers and how they were measured.
+
 ## Development
 
 The packages are npm workspaces, so `npm install` in the repository root links them to each other.
