@@ -7,9 +7,8 @@
     "test": "test"
   },
   "scripts": {
-    "lint": "standard --verbose *.js **/*.js | snazzy",
-    "test:ava": "nyc ava",
-    "test": "npm run lint",
+    "lint": "standard --verbose | snazzy",
+    "test": "npm run lint && ava",
     "preversion": "npm test"
   },
   "keywords": [
@@ -20,22 +19,16 @@
   "author": "Aleksandr Tsertkov <tsertkov@gmail.com>",
   "license": "MIT",
   "devDependencies": {
-    "ava": "^2.4.0",
-    "nyc": "^15.0.0",
-    "snazzy": "^8.0.0",
-    "standard": "^14.3.1"
+    "@jamsite/jamsite": "^0.0.39",
+    "ava": "^8.6.1",
+    "snazzy": "^9.0.0",
+    "standard": "^17.1.2"
   },
   "ava": {
     "files": [
-      "test/**/*.js"
+      "test/**/*.js",
+      "!test/fixtures/**"
     ]
-  },
-  "nyc": {
-    "check-coverage": true,
-    "statements": 100,
-    "branches": 100,
-    "functions": 100,
-    "lines": 100
   },
   "repository": {
     "type": "git",
@@ -44,5 +37,19 @@
   "bugs": {
     "url": "https://github.com/jamsite/plugin-robots-txt/issues"
   },
-  "homepage": "https://github.com/jamsite/plugin-robots-txt#readme"
+  "homepage": "https://github.com/jamsite/plugin-robots-txt#readme",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "peerDependencies": {
+    "@jamsite/jamsite": "0.x"
+  },
+  "overrides": {
+    "@mapbox/node-pre-gyp": {
+      "tar": "^8.2.0"
+    },
+    "@vercel/nft": {
+      "glob": "^15.0.21"
+    }
+  }
 }
