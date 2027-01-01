@@ -98,8 +98,8 @@ module.exports = class Plugins {
     return callInArraySync(this.plugins, 'onRemoveFile', this.jamsite, filePath)
   }
 
-  callOnAfterUpdateRoutes () {
-    return callInArraySync(this.plugins, 'onAfterUpdateRoutes', this.jamsite)
+  async callOnAfterUpdateRoutes () {
+    return callInArray(this.plugins, 'onAfterUpdateRoutes', this.jamsite)
   }
 
   async callOnBeforeLoadRes () {
@@ -111,15 +111,16 @@ module.exports = class Plugins {
   }
 }
 
+// plugins are called one by one in the order they are configured, so that
+// a plugin can use what the ones before it have loaded
 async function callInArray (plugins, method, ...options) {
-  return (
-    await Promise.all(plugins.map((plugin) =>
-      typeof plugin[method] === 'function'
-        ? [true, plugin[method].apply(plugin, options)]
-        : Promise.resolve([false])
-    ))
-  ).filter(([called]) => called
-  ).map(([, value]) => value)
+  const results = []
+  for (const plugin of plugins) {
+    if (typeof plugin[method] === 'function') {
+      results.push(await plugin[method].apply(plugin, options))
+    }
+  }
+  return results
 }
 
 function callInArraySync (plugins, method, ...options) {

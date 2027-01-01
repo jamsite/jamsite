@@ -22,10 +22,7 @@
   },
   "dependencies": {
     "@jamsite/jamsite": "^0.0.39",
-    "browser-sync": "^3.0.4",
-    "micro": "^10.0.2",
-    "micro-visualize": "^3.0.1",
-    "pretty-error": "^4.0.0"
+    "browser-sync": "^3.0.4"
   },
   "ava": {
     "files": [

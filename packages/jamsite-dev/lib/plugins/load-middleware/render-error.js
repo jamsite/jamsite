@@ -1,10 +1,4 @@
-const PrettyError = require('pretty-error')
-const pe = new PrettyError()
-  .withoutColors()
-  .appendStyle({
-    'pretty-error': {
-      marginLeft: 0
-    }
-  })
+const { inspect } = require('util')
 
-module.exports = (err) => pe.render(err)
+// includes the stack trace, error cause and custom error properties
+module.exports = (err) => inspect(err)
