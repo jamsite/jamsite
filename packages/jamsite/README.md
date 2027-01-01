@@ -95,37 +95,29 @@ A page that fails to render is reported and the rest of the site is still built.
 
 ## Performance
 
-Measured on 2027-01-01 with `jamsite start` serving `hello-world.html` from [site-starter-hello-world](https://github.com/jamsite/site-starter-hello-world) in one process (the command from its `test-performance.sh`), Node.js 26.15.1, autocannon 9, on a 4 vCPU Linux VM (Intel Xeon 2.30GHz) with autocannon running on the same machine:
+Requests per second, one process unless noted:
 
-```bash
-% autocannon -c 100 -d 40 -p 10 http://127.0.0.1:3000/hello-world.html
-Running 40s test @ http://127.0.0.1:3000/hello-world.html
-100 connections with 10 pipelining factor
-
-
-┌─────────┬──────┬──────┬───────┬───────┬──────────┬─────────┬───────┐
-│ Stat    │ 2.5% │ 50%  │ 97.5% │ 99%   │ Avg      │ Stdev   │ Max   │
-├─────────┼──────┼──────┼───────┼───────┼──────────┼─────────┼───────┤
-│ Latency │ 4 ms │ 9 ms │ 22 ms │ 29 ms │ 10.19 ms │ 5.04 ms │ 61 ms │
-└─────────┴──────┴──────┴───────┴───────┴──────────┴─────────┴───────┘
-┌───────────┬─────────┬─────────┬─────────┬─────────┬──────────┬───────────┬─────────┐
-│ Stat      │ 1%      │ 2.5%    │ 50%     │ 97.5%   │ Avg      │ Stdev     │ Min     │
-├───────────┼─────────┼─────────┼─────────┼─────────┼──────────┼───────────┼─────────┤
-│ Req/Sec   │ 42,175  │ 42,175  │ 92,863  │ 132,479 │ 93,765.6 │ 18,697.51 │ 42,158  │
-├───────────┼─────────┼─────────┼─────────┼─────────┼──────────┼───────────┼─────────┤
-│ Bytes/Sec │ 13.7 MB │ 13.7 MB │ 30.2 MB │ 43 MB   │ 30.5 MB  │ 6.08 MB   │ 13.7 MB │
-└───────────┴─────────┴─────────┴─────────┴─────────┴──────────┴───────────┴─────────┘
-
-Req/Bytes counts sampled once per second.
-# of samples: 40
-
-3752k requests in 40.08s, 1.22 GB read
+```
+Hello world, 2 processes  ████████████████████████████████████████ 172k
+Page with cache = 60      ███████████████████ 81k
+Hello world               ██████████████████ 76k
+Small template            ████████████ 50k
+27 KB static file         ███████████ 48k
 ```
 
-Shorter runs on the same machine, in requests per second. Results vary by 10% or more between runs:
+A page with 200 links takes more work to render. [Page cache](#page-cache) and [multiple processes](#multiple-processes) help most there:
 
-| Response | Requests per second |
-|---|---|
-| 27 KB static file | ~43k |
-| Page with 200 links, rendered every time | ~9k |
-| The same page with `cache = 60` | ~80k |
+```
+Rendered every time               ███ 6.7k
+Rendered every time, 2 processes  ██████ 12k
+With cache = 60                   ████████████████████████████████████████ 81k
+```
+
+Static files up to 1 MB are served from memory. A 27 KB file:
+
+```
+From disk (up to 0.0.38)  ████ 4.3k
+From memory               ████████████████████████████████████████ 48k
+```
+
+Measured on 2027-01-01 with Node.js 26.15.1 on a 4 vCPU Linux VM (Intel Xeon 2.30GHz), with autocannon 9 on the same machine: `autocannon -w 2 -c 100 -p 10 -d 3 <url>`. Each number is the median of 3 runs, and runs vary by 10% or more. "Hello world" is `hello-world.html` and "Small template" is `index.html` from [site-starter-hello-world](https://github.com/jamsite/site-starter-hello-world).
