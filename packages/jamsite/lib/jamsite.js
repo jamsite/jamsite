@@ -1,3 +1,4 @@
+const os = require('os')
 const path = require('path')
 const EventEmitter = require('events')
 const Handlebars = require('handlebars')
@@ -5,12 +6,23 @@ const Router = require('./router')
 const Plugins = require('./plugins')
 const assemblePageHeaders = require('./assemble-page-headers')
 const DataContext = require('./data-context')
+const MemoryCache = require('./memory-cache')
 const Watcher = require('./watcher')
 const conventions = require('./jamsite-conventions')
 const buildSite = require('./build')
 const { isPromise } = require('./page-template/maybe-promise')
 
 const EVENT_READY = 'ready'
+const PAGE_CACHE_SIZE = 64 * 1024 * 1024
+
+function parseWorkers (workers = 1) {
+  if (workers === 'auto') return os.availableParallelism()
+
+  if (!Number.isInteger(workers) || workers < 1) {
+    throw new Error('Config "server.workers" must be a positive integer or "auto"')
+  }
+  return workers
+}
 
 class Jamsite extends EventEmitter {
   constructor (sitePath) {
@@ -20,6 +32,7 @@ class Jamsite extends EventEmitter {
     this.config = this.initConfig(sitePath)
     this.handlebars = Handlebars.create()
     this.dataContext = new DataContext()
+    this.pageCache = new MemoryCache(PAGE_CACHE_SIZE)
     this.router = this.initRouter()
     this.plugins = this.initPlugins()
     this.watcher = null
@@ -55,6 +68,7 @@ class Jamsite extends EventEmitter {
     const server = siteConfig.server || {}
     const host = server.host || '0.0.0.0'
     const port = server.port ?? 3000
+    const workers = parseWorkers(server.workers)
 
     return {
       ...siteConfig,
@@ -82,7 +96,8 @@ class Jamsite extends EventEmitter {
         // https://nodejs.org/api/net.html#net_server_listen_options_callback
         port,
         host
-      }
+      },
+      workers
     }
   }
 
@@ -147,6 +162,7 @@ class Jamsite extends EventEmitter {
     )
 
     this.router.setPageTemplates(pageTemplates)
+    this.pageCache.clear()
     await this.plugins.callOnAfterUpdateRoutes()
   }
 
@@ -206,6 +222,23 @@ class Jamsite extends EventEmitter {
     const match = this.router.matchUrl(url)
     if (match === null) return null
 
+    // development mode keeps watching files and must always render the latest ones
+    const { cache } = match.pageTemplate
+    if (!cache || this.config.watcher.persistent) {
+      return this.renderPage(url, match)
+    }
+
+    // templates can use the query string, so the whole url is the key
+    let page = this.pageCache.get(url)
+    if (!page) {
+      page = await this.renderPage(url, match)
+      // a character takes up to 2 bytes
+      this.pageCache.set(url, page, page.content.length * 2, cache * 1000)
+    }
+    return page
+  }
+
+  async renderPage (url, match) {
     const { pageTemplate, requestParams, thisContext } = match
 
     let frontmatter = pageTemplate.resolveFrontmatter(

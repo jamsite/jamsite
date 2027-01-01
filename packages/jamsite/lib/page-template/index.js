@@ -3,6 +3,13 @@ const compileFrontmatter = require('./compile-frontmatter')
 
 const ROUTE_REPEAT_KEY = 'collection'
 
+function parseCache (pageName, cache = 0) {
+  if (typeof cache !== 'number' || !(cache >= 0)) {
+    throw new Error(`Page "${pageName}": "cache" must be a number of seconds`)
+  }
+  return cache
+}
+
 function parseTemplateData (pageName, templateData) {
   const { frontmatter, template } = extractFrontmatter(templateData)
   const route = frontmatter.route || {}
@@ -12,8 +19,12 @@ function parseTemplateData (pageName, templateData) {
 
   delete frontmatter.route
 
+  const cache = parseCache(pageName, frontmatter.cache)
+  delete frontmatter.cache
+
   return {
     route,
+    cache,
     frontmatter,
     template
   }
@@ -35,11 +46,13 @@ module.exports = class PageTemplate {
 
     const {
       route,
+      cache,
       frontmatter,
       template
     } = parseTemplateData(pageName, templateData)
 
     this.parsedRoute = route
+    this.cache = cache
     this.parsedFrontmatter = frontmatter
     this.template = template
     this.noTemplate = noTemplate

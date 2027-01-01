@@ -30,9 +30,13 @@ function withErrors (handler) {
   }
 }
 
+function createServer (handler) {
+  return http.createServer(serve(withErrors(handler)))
+}
+
 module.exports = function jamsiteServer (handler, listenOptions) {
   registerShutdown(() => console.log('jamsite: Gracefully shutting down.'))
-  const server = http.createServer(serve(withErrors(handler)))
+  const server = createServer(handler)
 
   server.listen(listenOptions, () => {
     const details = server.address()
@@ -49,3 +53,5 @@ module.exports = function jamsiteServer (handler, listenOptions) {
 
   return server
 }
+
+module.exports.createServer = createServer

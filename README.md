@@ -17,7 +17,7 @@ Jamsite - JAMstack framework where static goes dynamic.
 
 ## Usage
 
-Jamsite needs Node.js 20.19+ or 22.12+.
+Jamsite needs Node.js 20.19+ or 22.12+. The latest LTS release is recommended.
 
 ```bash
 % npm i -g @jamsite/jamsite-cli
