@@ -19,7 +19,8 @@ function getConfig (config) {
   const devPort = 3030
   config.bs = {
     proxy: `${config.server.host}:${devPort}`,
-    port: config.server.port,
+    // Browsersync can't use port 0, it picks a free port from 3000 up instead
+    port: config.server.port || 3000,
     middleware: false,
     open: false,
     notify: false

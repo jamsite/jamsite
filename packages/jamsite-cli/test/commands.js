@@ -77,6 +77,9 @@ test('start serves the site', async (t) => {
     server.on('exit', (code) => reject(new Error(`Exited with code ${code}:\n${output}`)))
   })
 
+  // the site asks for port 0, so the OS picks a free one
+  t.not(new URL(url).port, '3000')
+
   const response = await fetch(url)
   t.is((await response.text()).trim(), '<h1>Hello Jamsite</h1>')
 })
