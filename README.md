@@ -1,4 +1,9 @@
-# jamsite
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img src="assets/logo.svg" alt="jamsite" height="96">
+  </picture>
+</h1>
 
 Jamsite - JAMstack framework where static goes dynamic.
 
