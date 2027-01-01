@@ -17,6 +17,12 @@ module.exports = function startWorkers (jamsite) {
     args: [JSON.stringify({ sitePath: paths.root, server })]
   })
 
+  function startWorker () {
+    // a message to a process which has just died fails, and without a listener
+    // this would stop the main process as well. The exit event handles the rest
+    cluster.fork().on('error', () => {})
+  }
+
   function stop () {
     if (stopping) return
     stopping = true
@@ -49,9 +55,9 @@ module.exports = function startWorkers (jamsite) {
       }
 
       console.error(`jamsite: Server process exited (${signal || code}), starting a new one`)
-      setTimeout(() => { if (!stopping) cluster.fork() }, RESTART_DELAY)
+      setTimeout(() => { if (!stopping) startWorker() }, RESTART_DELAY)
     })
 
-    for (let i = 0; i < count; i++) cluster.fork()
+    for (let i = 0; i < count; i++) startWorker()
   })
 }

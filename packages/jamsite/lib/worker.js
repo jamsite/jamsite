@@ -9,6 +9,9 @@ const { sitePath, server: listenOptions } = JSON.parse(process.argv[2])
 async function main () {
   const jamsite = new Jamsite(sitePath)
   await jamsite.start()
+  // files which failed to load stop the process only after this turn of the event
+  // loop, let it happen before the main process counts this one as started
+  await new Promise((resolve) => setImmediate(resolve))
   createServer(getRequestHandler(jamsite)).listen(listenOptions)
 }
 
