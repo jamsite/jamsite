@@ -47,5 +47,8 @@
   "dependencies": {
     "dotenv": "^18.0.10",
     "exec-sh": "^0.4.0"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
   }
 }

@@ -29,11 +29,11 @@ function moduleByCommand (command) {
   }
 }
 
-async function runCommand (command, exitCode = null) {
+async function runCommand (command, exitCode = null, commandArgs = []) {
   const commandModule = moduleByCommand(command)
 
   if (commandModule) {
-    await commandModule()
+    await commandModule(commandArgs)
     if (exitCode !== null) {
       process.exit(exitCode)
     }
@@ -47,5 +47,5 @@ const args = process.argv.splice(2)
 const command = commandFromArgs(args)
 
 command
-  ? runCommand(command)
+  ? runCommand(command, null, args.slice(1))
   : runCommand('help', 1)
