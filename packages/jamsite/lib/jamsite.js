@@ -53,7 +53,7 @@ class Jamsite extends EventEmitter {
 
     const server = siteConfig.server || {}
     const host = server.host || '0.0.0.0'
-    const port = server.port || 3000
+    const port = server.port ?? 3000
 
     return {
       ...siteConfig,

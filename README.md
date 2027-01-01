@@ -2,92 +2,44 @@
 
 Jamsite - JAMstack framework where static goes dynamic.
 
-## Overview
+## Packages
 
-This package is intended for production use only: jamsite server or static files generation.
-
-See [@jamsite/jamsite-dev](https://www.npmjs.com/package/@jamsite/jamsite-dev) for development mode.
+| Package | Description |
+| --- | --- |
+| [@jamsite/jamsite](packages/jamsite) | Production server and static export |
+| [@jamsite/jamsite-dev](packages/jamsite-dev) | Development mode with live reload |
+| [@jamsite/jamsite-cli](packages/jamsite-cli) | The `jamsite` command |
 
 ## Usage
 
 Jamsite needs Node.js 20.19+ or 22.12+.
 
-Install `jamsite-cli` globally with `npm i -g @jamsite/jamsite-cli`, then create a site from a starter and start it:
-
 ```bash
+% npm i -g @jamsite/jamsite-cli
 % jamsite new my-site
 % cd my-site
 % npm install
-% jamsite start
+% jamsite start-dev
 ```
 
-`jamsite new my-site <template>` accepts other starters (`empty`, `webpack`, `rollup`) or any GitHub repository, see [jamsite-cli](https://github.com/jamsite/jamsite-cli).
+See [jamsite-cli](packages/jamsite-cli) for all commands and [jamsite](packages/jamsite) for static export.
 
-Open url from output in a browser:
+## Development
 
-`jamsite: Accepting connections on http://127.0.0.1:3000`
-
-## Static export
-
-`jamsite build` (or `jamsite.build()` programmatically) renders the site into the `dest/` folder:
-
-- files from `src/public/` are copied first, then every page is rendered on top of them;
-- collection pages and rewrites without parameters (e.g. `{{this.id}}/details`) are rendered once per url;
-- rewrites with parameters (e.g. `/search/:query`) and `src/api/` need the jamsite server and are reported as skipped;
-- the page configured in `errors.404` is also written to `dest/404.html`;
-- response status codes and headers from page frontmatter are saved to `dest/_headers.json` so a host or CDN can apply them.
-
-A page that fails to render is reported and the rest of the site is still built. `build()` resolves with `{ dest, pages, publicFiles, skipped, errors }`.
-
-## TODO
-
-- :heavy_check_mark: implement frontmatter rewrite rules handling
-- :heavy_check_mark: implement custom destination file path handling
-- :heavy_check_mark: impement multifile handling
-- :heavy_check_mark: setup test system
-- :heavy_check_mark: support for api and file system routing
-- :heavy_check_mark: use micro programmatically
-- :heavy_check_mark: split jamsite and jamsite-dev
-- :heavy_check_mark: pluggable server middleware (gzip, html minification, etc)
-- :heavy_check_mark: static templates (dynamic frontmatter, but static page content)
-- :heavy_check_mark: support toml for data-static files
-- :heavy_check_mark: windows support
-- :heavy_check_mark: pluggable core
-- :heavy_check_mark: support jamsite-config
-- :heavy_check_mark: task runner
-- :heavy_check_mark: support .env
-- :heavy_check_mark: config: error pages, headers, redirects, rewrite, etc.
-- :heavy_check_mark: save generated pages as static files
-- i18n concept (locale aware templates, locale aware data)
-- :heavy_check_mark: data explorer (`jamsite data` repl)
-- fix premature ready event in chokidar
-
-## Performance
-
-Measured on 2027-01-01 with `jamsite start` serving `hello-world.html` from [site-starter-hello-world](https://github.com/jamsite/site-starter-hello-world) (its `test-performance.sh`), jamsite 0.0.33, Node.js 22.23, autocannon 9, on a 4 vCPU Linux VM (Intel Xeon 2.10GHz) with autocannon running on the same machine:
+The packages are npm workspaces, so `npm install` in the repository root links them to each other.
 
 ```bash
-% autocannon -c 100 -d 40 -p 10 http://127.0.0.1:3000/hello-world.html
-Running 40s test @ http://127.0.0.1:3000/hello-world.html
-100 connections with 10 pipelining factor
-
-┌─────────┬───────┬───────┬───────┬───────┬─────────┬─────────┬────────┐
-│ Stat    │ 2.5%  │ 50%   │ 97.5% │ 99%   │ Avg     │ Stdev   │ Max    │
-├─────────┼───────┼───────┼───────┼───────┼─────────┼─────────┼────────┤
-│ Latency │ 10 ms │ 12 ms │ 24 ms │ 25 ms │ 16.5 ms │ 8.29 ms │ 614 ms │
-└─────────┴───────┴───────┴───────┴───────┴─────────┴─────────┴────────┘
-┌───────────┬─────────┬─────────┬─────────┬─────────┬──────────┬──────────┬─────────┐
-│ Stat      │ 1%      │ 2.5%    │ 50%     │ 97.5%   │ Avg      │ Stdev    │ Min     │
-├───────────┼─────────┼─────────┼─────────┼─────────┼──────────┼──────────┼─────────┤
-│ Req/Sec   │ 50,751  │ 50,751  │ 59,263  │ 63,487  │ 58,843.6 │ 2,439.75 │ 50,737  │
-├───────────┼─────────┼─────────┼─────────┼─────────┼──────────┼──────────┼─────────┤
-│ Bytes/Sec │ 16.5 MB │ 16.5 MB │ 19.3 MB │ 20.6 MB │ 19.1 MB  │ 794 kB   │ 16.5 MB │
-└───────────┴─────────┴─────────┴─────────┴─────────┴──────────┴──────────┴─────────┘
-
-Req/Bytes counts sampled once per second.
-# of samples: 40
-
-2355k requests in 40.02s, 765 MB read
+% npm install
+% npm test                             # lint and test everything
+% npm test -w packages/jamsite-dev     # test one package
 ```
 
-On the same machine jamsite 0.0.30 (2022, micro 9) served 60,021 req/s on average, so the dependency updates did not change throughput noticeably. The earlier ~79k req/s in this README came from different hardware and is not comparable.
+## Release
+
+All packages share one version and are released together. On an up to date `master`:
+
+```bash
+% npm version patch && git push --follow-tags
+```
+
+`npm version` copies the new version into every package, and the pushed tag publishes them from [GitHub Actions](.github/workflows/publish.yml).

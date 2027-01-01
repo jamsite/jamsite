@@ -1,0 +1,43 @@
+{
+  "name": "@jamsite/jamsite-cli",
+  "version": "0.0.37",
+  "description": "Jamsite cli - JAMstack framework cli interface",
+  "main": "index.js",
+  "directories": {
+    "lib": "lib",
+    "test": "test"
+  },
+  "scripts": {
+    "test": "ava"
+  },
+  "keywords": [
+    "jamstack"
+  ],
+  "author": "Aleksandr Tsertkov <tsertkov@gmail.com>",
+  "license": "MIT",
+  "bin": {
+    "jamsite": "bin/jamsite.js"
+  },
+  "ava": {
+    "files": [
+      "test/**/*.js",
+      "!test/fixtures/**"
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jamsite/jamsite.git",
+    "directory": "packages/jamsite-cli"
+  },
+  "bugs": {
+    "url": "https://github.com/jamsite/jamsite/issues"
+  },
+  "homepage": "https://github.com/jamsite/jamsite/tree/master/packages/jamsite-cli#readme",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "exec-sh": "^0.4.0"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}
