@@ -1,6 +1,8 @@
 const path = require('path')
 const mime = require('mime-types')
 
+const contentTypes = new Map()
+
 module.exports = function assemblePageHeaders (requestPath, options) {
   const headers = []
 
@@ -15,9 +17,18 @@ module.exports = function assemblePageHeaders (requestPath, options) {
 
 function ensureContentType (pageName, headers) {
   if (!('content-type' in headers)) {
-    const contentType = mime.contentType(path.extname(pageName))
+    const contentType = contentTypeByExt(path.extname(pageName))
     if (contentType) headers['content-type'] = contentType
   }
+}
+
+function contentTypeByExt (ext) {
+  let contentType = contentTypes.get(ext)
+  if (contentType === undefined) {
+    contentType = mime.contentType(ext)
+    contentTypes.set(ext, contentType)
+  }
+  return contentType
 }
 
 function keysToLowerCase (obj) {
