@@ -24,7 +24,7 @@ test.before(() => {
   )
 })
 
-test.after.always(() => site && fs.rmSync(site, { recursive: true, force: true }))
+test.after.always(() => site && fs.rmSync(site, { recursive: true, force: true, maxRetries: 5 }))
 
 function jamsite (...args) {
   return new Promise((resolve, reject) => {
@@ -58,7 +58,12 @@ test('data prints a value', async (t) => {
 
 test('start serves the site', async (t) => {
   const server = spawn(process.execPath, [BIN, 'start'], { cwd: site })
-  t.teardown(() => server.kill())
+  // Windows can't remove the site folder while the server still runs in it
+  const exited = new Promise((resolve) => server.on('exit', resolve))
+  t.teardown(() => {
+    server.kill()
+    return exited
+  })
 
   const url = await new Promise((resolve, reject) => {
     let output = ''
