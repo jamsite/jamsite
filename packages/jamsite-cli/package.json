@@ -1,6 +1,6 @@
 {
   "name": "@jamsite/jamsite-cli",
-  "version": "0.0.8",
+  "version": "0.0.37",
   "description": "Jamsite cli - JAMstack framework cli interface",
   "main": "index.js",
   "directories": {
@@ -8,9 +8,7 @@
     "test": "test"
   },
   "scripts": {
-    "lint": "standard --verbose *.js **/*.js | snazzy",
-    "test": "npm run lint",
-    "preversion": "npm test"
+    "test": "ava"
   },
   "keywords": [
     "jamstack"
@@ -20,30 +18,21 @@
   "bin": {
     "jamsite": "bin/jamsite.js"
   },
-  "devDependencies": {
-    "snazzy": "^9.0.0",
-    "standard": "^17.1.2"
-  },
   "ava": {
     "files": [
-      "test/**/*.js"
+      "test/**/*.js",
+      "!test/fixtures/**"
     ]
-  },
-  "nyc": {
-    "check-coverage": true,
-    "statements": 100,
-    "branches": 100,
-    "functions": 100,
-    "lines": 100
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jamsite/jamsite-cli.git"
+    "url": "git+https://github.com/jamsite/jamsite.git",
+    "directory": "packages/jamsite-cli"
   },
   "bugs": {
-    "url": "https://github.com/jamsite/jamsite-cli/issues"
+    "url": "https://github.com/jamsite/jamsite/issues"
   },
-  "homepage": "https://github.com/jamsite/jamsite-cli#readme",
+  "homepage": "https://github.com/jamsite/jamsite/tree/master/packages/jamsite-cli#readme",
   "dependencies": {
     "dotenv": "^18.0.10",
     "exec-sh": "^0.4.0"

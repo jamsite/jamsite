@@ -21,7 +21,7 @@ Install `jamsite-cli` globally with `npm i -g @jamsite/jamsite-cli`, then create
 % jamsite start
 ```
 
-`jamsite new my-site <template>` accepts other starters (`empty`, `webpack`, `rollup`) or any GitHub repository, see [jamsite-cli](https://github.com/jamsite/jamsite-cli).
+`jamsite new my-site <template>` accepts other starters (`empty`, `webpack`, `rollup`) or any GitHub repository, see [jamsite-cli](https://github.com/jamsite/jamsite/tree/master/packages/jamsite-cli).
 
 Open url from output in a browser:
 

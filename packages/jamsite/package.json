@@ -1,6 +1,6 @@
 {
   "name": "@jamsite/jamsite",
-  "version": "0.0.33",
+  "version": "0.0.37",
   "description": "Jamsite - JAMstack framework",
   "main": "./lib",
   "directories": {
@@ -8,11 +8,9 @@
     "test": "test"
   },
   "scripts": {
-    "lint": "standard --verbose *.js **/*.js | snazzy",
-    "test": "npm run lint && npm run test:unit && npm run test:startup",
+    "test": "npm run test:unit && npm run test:startup",
     "test:unit": "nyc ava \"test/**/!(startup).js\"",
-    "test:startup": "ava test/startup.js",
-    "preversion": "npm test"
+    "test:startup": "ava test/startup.js"
   },
   "keywords": [
     "jamstack"
@@ -35,21 +33,6 @@
     "serve-handler": "^6.1.8",
     "toml": "^5.0.1"
   },
-  "devDependencies": {
-    "ava": "^8.6.1",
-    "nyc": "^18.0.0",
-    "snazzy": "^9.0.0",
-    "standard": "^17.1.2"
-  },
-  "overrides": {
-    "@mapbox/node-pre-gyp": {
-      "tar": "^8.2.0"
-    },
-    "nyc": {
-      "glob": "^14.0.9",
-      "minimatch": "^11.0.22"
-    }
-  },
   "ava": {
     "files": [
       "test/**/*.js",
@@ -69,10 +52,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jamsite/jamsite.git"
+    "url": "git+https://github.com/jamsite/jamsite.git",
+    "directory": "packages/jamsite"
   },
   "bugs": {
     "url": "https://github.com/jamsite/jamsite/issues"
   },
-  "homepage": "https://github.com/jamsite/jamsite#readme"
+  "homepage": "https://github.com/jamsite/jamsite/tree/master/packages/jamsite#readme"
 }

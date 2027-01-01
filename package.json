@@ -1,0 +1,51 @@
+{
+  "name": "jamsite-monorepo",
+  "version": "0.0.37",
+  "private": true,
+  "description": "Jamsite - JAMstack framework",
+  "license": "MIT",
+  "author": "Aleksandr Tsertkov <tsertkov@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jamsite/jamsite.git"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "workspaces": [
+    "packages/jamsite",
+    "packages/jamsite-dev",
+    "packages/jamsite-cli"
+  ],
+  "scripts": {
+    "lint": "standard --verbose | snazzy",
+    "test": "npm run lint && npm test --workspaces",
+    "preversion": "npm test",
+    "version": "node scripts/sync-versions.js && npm install --package-lock-only --ignore-scripts && git add -u"
+  },
+  "devDependencies": {
+    "ava": "^8.6.1",
+    "nyc": "^18.0.0",
+    "snazzy": "^9.0.0",
+    "standard": "^17.1.2"
+  },
+  "overrides": {
+    "@mapbox/node-pre-gyp": {
+      "tar": "^8.2.0"
+    },
+    "nyc": {
+      "glob": "^14.0.9",
+      "minimatch": "^11.0.22"
+    },
+    "micro-visualize": {
+      "micro": "^10.0.2"
+    },
+    "jsome": {
+      "yargs-parser": "^13.1.2"
+    },
+    "renderkid": {
+      "css-select": "^7.0.0",
+      "htmlparser2": "^12.0.0"
+    }
+  }
+}
