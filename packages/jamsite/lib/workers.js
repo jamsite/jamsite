@@ -10,6 +10,8 @@ module.exports = function startWorkers (jamsite) {
   let ready = false
   let stopping = false
 
+  // Windows leaves it to the OS by default, which keeps picking the same process
+  cluster.schedulingPolicy = cluster.SCHED_RR
   cluster.setupPrimary({
     exec: path.join(__dirname, 'worker.js'),
     args: [JSON.stringify({ sitePath: paths.root, server })]
