@@ -4,11 +4,18 @@ Jamsite-dev - Development version of Jamsite framework.
 
 ## Usage
 
-Install `jamsite-cli` globally with `npm i -g @jamsite/jamsite-cli`.
+Jamsite needs Node.js 20.19+ or 22.12+.
 
-Execute `jamsite start-dev` in a folder with site template (e.g. https://github.com/jamsite/site-starter-hello-world):
+Install `jamsite-cli` globally with `npm i -g @jamsite/jamsite-cli`, then create a site from a starter and start it in development mode:
 
-`% jamsite start-dev`
+```bash
+% jamsite new my-site
+% cd my-site
+% npm install
+% jamsite start-dev
+```
+
+Starters list `@jamsite/jamsite-dev` in `devDependencies`. For an existing site, add it with `npm i -D @jamsite/jamsite-dev`.
 
 Open Browsersync url from output in a browser (http://localhost:3000):
 
