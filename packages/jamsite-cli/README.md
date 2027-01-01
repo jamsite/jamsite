@@ -2,9 +2,9 @@
 
 Jamsite cli - JAMstack framework command line interface.
 
-# Install
+## Install
 
-jamsite-cli is inteded to be installed globally, but can will work locally as well.
+jamsite-cli is intended to be installed globally, but it works locally as well. It needs Node.js 20.19+ or 22.12+.
 
 `npm i -g @jamsite/jamsite-cli`
 
@@ -24,7 +24,7 @@ Commands:
   jamsite data [path]       Start node repl with jamsite data context
                             or print data at given path.
   jamsite build             Generate static files.
-  jamsite build:<command>   Run local build command given by name.
+  jamsite build:<name>      Run only the build script with given name.
 
 Options:
   -h, --help                Show help
@@ -45,3 +45,21 @@ Templates: `hello-world` (default), `empty`, `webpack`, `rollup`, `glitch-com-he
 ### jamsite build
 
 Runs `scripts.build` commands from `jamsite-config.js`, then renders the site into `dest/` (needs `@jamsite/jamsite` with static export). Exits with code 1 if any page fails to render.
+
+### jamsite build:\<name\>
+
+Runs only one named script from `scripts.build` and skips the static export, e.g. `jamsite build:webpack` with:
+
+```js
+// jamsite-config.js
+module.exports = {
+  scripts: {
+    build: {
+      webpack: ['npx webpack'],
+      rollup: 'npx rollup -c'
+    }
+  }
+}
+```
+
+A script is a command string or an array of commands run one after another. Exits with code 1 if the name is unknown or a command fails.

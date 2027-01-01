@@ -9,7 +9,7 @@ Commands:
   jamsite data [path]       Start node repl with jamsite data context
                             or print data at given path.
   jamsite build             Generate static files.
-  jamsite build:<command>   Run local build command given by name.
+  jamsite build:<name>      Run only the build script with given name.
 
 Options:
   -h, --help                Show help

@@ -18,6 +18,11 @@ function commandFromArgs (args) {
 }
 
 function moduleByCommand (command) {
+  // command names map to files in lib/commands
+  if (!/^[a-z][a-z-]*$/.test(command)) {
+    return null
+  }
+
   try {
     return require(`../lib/commands/${command}`)
   } catch (e) {
@@ -30,10 +35,14 @@ function moduleByCommand (command) {
 }
 
 async function runCommand (command, exitCode = null, commandArgs = []) {
-  const commandModule = moduleByCommand(command)
+  // "build:webpack" runs command "build" with subcommand "webpack"
+  const [name, ...rest] = command.split(':')
+  const subcommand = rest.length ? rest.join(':') : null
+  const commandModule = moduleByCommand(name)
+  const accepted = commandModule && (subcommand === null || commandModule.acceptsSubcommand)
 
-  if (commandModule) {
-    await commandModule(commandArgs)
+  if (accepted) {
+    await commandModule(commandArgs, subcommand)
     if (exitCode !== null) {
       process.exit(exitCode)
     }

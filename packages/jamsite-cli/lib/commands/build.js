@@ -5,13 +5,42 @@ const {
   commandsFromScripts
 } = require('../exec')
 
-module.exports = async function commandBuild () {
+// jamsite build:<name> runs only scripts.build[name] from jamsite-config.js
+async function buildScript (scripts, name) {
+  if (!Object.prototype.hasOwnProperty.call(scripts, name)) {
+    const available = Object.keys(scripts)
+    console.error(`Error: Unknown build command "${name}"`)
+    console.error(available.length
+      ? `Available in jamsite-config.js scripts.build: ${available.join(', ')}`
+      : 'No build commands defined in jamsite-config.js scripts.build')
+    process.exitCode = 1
+    return
+  }
+
+  const commands = commandsFromScripts({ [name]: scripts[name] })
+  console.log(`Executing "build:${name}" commands...`)
+  console.log(commands.map((command) => `- ${command}`).join('\n'))
+
+  try {
+    await execCommands(commands)
+  } catch (e) {
+    console.error(`Error: ${e.message}`)
+    process.exitCode = 1
+  }
+}
+
+module.exports = async function commandBuild (args = [], subcommand = null) {
   const cwd = process.cwd()
   const { Jamsite } = requireRel(cwd, 'node_modules', '@jamsite', 'jamsite')
   const jamsite = new Jamsite(cwd)
+  const scripts = jamsite.config.scripts.build || {}
+
+  if (subcommand !== null) {
+    return buildScript(scripts, subcommand)
+  }
 
   // execute user defined commands
-  const commands = commandsFromScripts(jamsite.config.scripts.build || {})
+  const commands = commandsFromScripts(scripts)
 
   if (commands.length) {
     console.log('Executing user defined "build" commands...')
@@ -46,3 +75,5 @@ module.exports = async function commandBuild () {
     process.exitCode = 1
   }
 }
+
+module.exports.acceptsSubcommand = true
