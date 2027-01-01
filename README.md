@@ -20,6 +20,18 @@ Open url from output in a browser:
 
 `jamsite: Accepting connections on http://127.0.0.1:3000`
 
+## Static export
+
+`jamsite build` (or `jamsite.build()` programmatically) renders the site into the `dest/` folder:
+
+- files from `src/public/` are copied first, then every page is rendered on top of them;
+- collection pages and rewrites without parameters (e.g. `{{this.id}}/details`) are rendered once per url;
+- rewrites with parameters (e.g. `/search/:query`) and `src/api/` need the jamsite server and are reported as skipped;
+- the page configured in `errors.404` is also written to `dest/404.html`;
+- response status codes and headers from page frontmatter are saved to `dest/_headers.json` so a host or CDN can apply them.
+
+A page that fails to render is reported and the rest of the site is still built. `build()` resolves with `{ dest, pages, publicFiles, skipped, errors }`.
+
 ## TODO
 
 - :heavy_check_mark: implement frontmatter rewrite rules handling
@@ -38,7 +50,7 @@ Open url from output in a browser:
 - :heavy_check_mark: task runner
 - :heavy_check_mark: support .env
 - :heavy_check_mark: config: error pages, headers, redirects, rewrite, etc.
-- save generated pages as static files
+- :heavy_check_mark: save generated pages as static files
 - i18n concept (locale aware templates, locale aware data)
 - data explorer
 - fix premature ready event in chokidar

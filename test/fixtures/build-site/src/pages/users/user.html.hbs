@@ -1,0 +1,10 @@
+---
+[route]
+collection = "{{users}}"
+path = "{{this.id}}.html"
+rewrite = "{{this.id}}/profile"
+
+[data]
+name = "{{this.name}}"
+---
+{{#> layout}}<p>{{name}}</p>{{/layout}}
