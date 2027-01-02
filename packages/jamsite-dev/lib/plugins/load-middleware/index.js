@@ -1,10 +1,10 @@
 const { micro } = require('@jamsite/jamsite')
 const renderError = require('./render-error')
-const log = require('micro-visualize')
+const logRequests = require('./log-requests')
 
 module.exports.loadMiddleware = function loadMiddleware () {
   return function devMiddleware (handler) {
-    return log(async (req, res) => {
+    return logRequests(async (req, res) => {
       try {
         return await handler(req, res)
       } catch (err) {

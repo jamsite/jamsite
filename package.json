@@ -34,18 +34,11 @@
       "tar": "^8.2.0"
     },
     "nyc": {
-      "glob": "^14.0.9",
+      "glob": "^15.0.21",
       "minimatch": "^11.0.22"
     },
-    "micro-visualize": {
-      "micro": "^10.0.2"
-    },
-    "jsome": {
-      "yargs-parser": "^13.1.2"
-    },
-    "renderkid": {
-      "css-select": "^7.0.0",
-      "htmlparser2": "^12.0.0"
+    "@vercel/nft": {
+      "glob": "^15.0.21"
     }
   }
 }
