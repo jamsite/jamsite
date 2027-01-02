@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/jamsite/jamsite/master/assets/mark.svg" alt="Jamsite logo" width="96" height="96">
+
 # jamsite-cli
 
 Jamsite cli - JAMstack framework command line interface.
