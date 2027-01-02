@@ -12,8 +12,8 @@ module.exports = function resolveReferences (content) {
 }
 
 function processEntity (srcContent, entity) {
-  const { acf } = entity
-  if (!acf) return
+  const acf = entity?.acf
+  if (acf === null || typeof acf !== 'object') return
 
   Object.keys(acf).forEach(propertyName => {
     const propertyValue = acf[propertyName]
@@ -31,7 +31,7 @@ function isReference (entity) {
   return (
     Array.isArray(entity) &&
       entity.length &&
-      entity[0].ID &&
+      entity[0]?.ID &&
       entity[0].post_type
   )
 }
@@ -46,7 +46,7 @@ function getReferencedEntity (content, refEntitySrc) {
   if (postStatus === 'draft') return null
 
   const entities = content[postType]
-  return entities
+  return Array.isArray(entities)
     ? getById(entities, id)
     : refEntitySrc
 }
@@ -59,7 +59,7 @@ function resolvePropertyReferences (content, propertyName, propertyValue) {
 
 function getById (entities, id) {
   for (const entity of entities) {
-    if (entity.id === id) return entity
+    if (entity?.id === id) return entity
   }
 
   throw new Error(`Entity with id: '${id}' was not found in given list`)

@@ -8,11 +8,11 @@ Wordpress Jamsite source plugin. Reads Wordpress site data with rest api.
 
 ## Cache
 
-Downloaded data may be serialized and saved in cache directory as json files.
+Downloaded data may be serialized and saved in cache directory as json files. A refresh replaces the whole cache.
 
 ## Options
 
 - `refreshCache [default:false]` - refetch data and update cache
 - `useCache [default:true]` - enable cache
 - `endpoint` - wp rest-api endpoint
-- `exclude` - array of content types to exclude
+- `exclude` - array of content types to exclude, also from cached data. A type that is no longer excluded needs a cache refresh

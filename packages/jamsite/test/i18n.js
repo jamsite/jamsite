@@ -93,6 +93,26 @@ test('links collection pages with the same path, and keeps rewrites in their lan
   t.is(await get('/bob.html'), 'Bob  /bob.html')
 })
 
+test('a catch-all rewrite serves every language its own page', async (t) => {
+  const files = {
+    'pages/a.html.hbs': '---\n[route]\nrewrite = "/:slug+"\n---\n{{$.locale}} {{$.request.params.slug}}',
+    'pages/b.html.hbs': '---\n[route]\nrewrite = "/blog/:id"\n---\nblog {{$.locale}} {{$.request.params.id}}',
+    'pages/c.en.html.hbs': '---\n[route]\nrewrite = "/:lang/old/:id/:rest"\n---\nold {{$.locale}}'
+  }
+  for (const [config, base] of [[CONFIG, ''], [{ ...CONFIG, basePath: '/docs' }, '/docs']]) {
+    const { get } = await start(t, files, config)
+    t.is(await get(base + '/hello'), 'en hello')
+    t.is(await get(base + '/et/hello'), 'et hello')
+    t.is(await get(base + '/etc/hello'), 'en etc,hello')
+    // the first declared page still wins within a language
+    t.is(await get(base + '/blog/1'), 'en blog,1')
+    t.is(await get(base + '/et/blog/1'), 'et blog,1')
+  }
+  // urls no page of the language matches are still open to the default one
+  const { get } = await start(t, { 'pages/c.en.html.hbs': files['pages/c.en.html.hbs'] })
+  t.is(await get('/et/old/1/2'), 'old en')
+})
+
 test('falls back to the default language and reports missing texts', async (t) => {
   const { jamsite, get } = await start(t, {
     'pages/index.html.hbs': '{{home.title}}|{{home.nav.a}}|{{home.nav.b}}|{{#each home.list}}{{this}},{{/each}}|{{extra.x}}|{{site.y}}',
@@ -121,6 +141,20 @@ test('a shared file next to all languages needs no translation', async (t) => {
   })
   t.is(await get('/et/'), 'Tere 123')
   t.deepEqual(jamsite.dataContext.missingTranslations(), [])
+})
+
+test('reports texts taken from the default language even if a shared file has them', async (t) => {
+  const { jamsite, get } = await start(t, {
+    'pages/index.html.hbs': '{{home.title}}|{{home.phone}}|{{home.other}}|{{about.title}}',
+    'data-static/home.json': '{"title": "Shared", "phone": "123"}',
+    'data-static/home.en.json': '{"title": "English override"}',
+    'data-static/home.et.json': '{"other": "Tere"}',
+    'data-static/about.json': '{"title": "Shared"}',
+    'data-static/about.en.json': '{"title": "About"}'
+  })
+  t.is(await get('/et/'), 'English override|123|Tere|About')
+  const keys = jamsite.dataContext.missingTranslations().map(({ locale, key }) => `${locale} ${key}`)
+  t.deepEqual(keys.sort(), ['et about', 'et home.title'])
 })
 
 test('shared dynamic data extends static data of each language', async (t) => {

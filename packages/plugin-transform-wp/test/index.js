@@ -51,3 +51,39 @@ test('normalizes entities and resolves references', async (t) => {
   t.is(movie.actors[0], actor)
   t.is(actor.title, 'Actor')
 })
+
+for (const [name, value] of Object.entries({
+  strings: ['a', 'b'],
+  numbers: [1, 2],
+  nulls: [null, null],
+  'nested lists': [['a'], ['b']],
+  objects: [{ id: 1 }, null],
+  'empty list': [],
+  null: null,
+  string: 'text',
+  'lists in acf': { acf: { list: [null, 1], empty: null } }
+})) {
+  test(`leaves other static data alone: ${name}`, async (t) => {
+    const other = structuredClone(value)
+    const post = wpEntity({ id: 1, type: 'post', title: { rendered: 'Post' } })
+    await plugin.onAfterLoadRes({ dataContext: { static: { other, post: [post] } } })
+    t.deepEqual(other, value)
+    t.is(post.title, 'Post')
+  })
+}
+
+test('accepts entities without title and acf values', async (t) => {
+  const post = wpEntity({ id: 1, type: 'post', title: null, acf: null })
+  await plugin.onAfterLoadRes({ dataContext: { static: { post: [post] } } })
+  t.is(post.title, null)
+  t.false('acf' in post)
+})
+
+test('keeps a reference when data with the name of its type is not a list', async (t) => {
+  const ref = { ID: 7, post_type: 'page', post_status: 'publish' }
+  const post = wpEntity({ id: 1, type: 'post', acf: { related: [ref] } })
+  await plugin.onAfterLoadRes({
+    dataContext: { static: { page: { title: 'Not from wordpress' }, post: [post] } }
+  })
+  t.deepEqual(post.related, [ref])
+})

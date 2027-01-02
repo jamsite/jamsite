@@ -59,7 +59,7 @@ src/pages/about.html.hbs          English, and languages without their own file
 src/pages/about.et.html.hbs       Estonian
 ```
 
-- Texts missing from a translation are taken from the default language, and lists are filled item by item. `jamsite build` still writes the site, but lists every missing text and exits with an error.
+- Texts missing from a translation are taken from the default language, and lists are filled item by item. `jamsite build` still writes the site, but lists every missing text and exits with an error. Texts of a shared file need no translation, unless the default language has its own version of them.
 - `src/data-dynamic/` files can be translated the same way. Each language loads its own copy of the file, and a translated file replaces the shared one as a whole.
 - Pages other than `.html`, such as `robots.txt` or a feed, are rendered once, unless they have a file for the language (`feed.et.xml.hbs`).
 - A page can have a different address in each language: set `path` under `[route]` in its own file, or read it from data, e.g. `path = "{{about.path}}"`.

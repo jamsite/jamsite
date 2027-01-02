@@ -134,15 +134,14 @@ module.exports = class I18nDataContext {
       const translated = locales.some((locale) => variants[locale] !== undefined)
       if (!translated) continue
 
+      // Shared texts need no translation next to a file of the default language,
+      // but the ones it overrides do: other languages fall back to the override
       const inDefault = variants[defaultLocale]
       const reference = inDefault === undefined ? variants[SHARED] : inDefault
 
       for (const locale of locales) {
         if (locale === defaultLocale) continue
-        const data = inDefault === undefined
-          ? variants[locale]
-          : withFallback(variants[locale], variants[SHARED])
-        for (const key of findMissing(data, reference, name)) {
+        for (const key of findMissing(variants[locale], reference, name)) {
           missing.push({ locale, key })
         }
       }

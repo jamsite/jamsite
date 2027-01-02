@@ -22,6 +22,8 @@ function isWpSource (data) {
 
   const entity = data[0]
   return (
+    entity !== null &&
+    typeof entity === 'object' &&
     'id' in entity &&
     'date' in entity &&
     'date_gmt' in entity &&
@@ -50,13 +52,13 @@ function removeCruft (entity) {
 }
 
 function normalizeTitle (entity) {
-  if (typeof entity.title !== 'object') return
+  if (entity.title === null || typeof entity.title !== 'object') return
   entity.title = entity.title.rendered
 }
 
 function normalizeAcf (entity) {
   if ('acf' in entity) {
-    Object.keys(entity.acf).forEach(acfPropertyName => {
+    Object.keys(entity.acf ?? {}).forEach(acfPropertyName => {
       if (acfPropertyName === '') return
       entity[acfPropertyName] = entity.acf[acfPropertyName]
     })

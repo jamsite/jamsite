@@ -70,6 +70,26 @@ test.serial('loads all pages of all content types, then uses cache', async (t) =
   t.is(t.context.requests.length, 10)
 })
 
+test.serial('refresh replaces the whole cache', async (t) => {
+  await load(t)
+  const { movie } = EXPECTED
+  t.deepEqual(await load(t, { refreshCache: true, exclude: ['secret', 'post'] }), { movie })
+  t.deepEqual(await load(t), { movie })
+  t.deepEqual(fs.readdirSync(t.context.varDir), ['plugin-source-wp'])
+})
+
+test.serial('failed refresh keeps the cache', async (t) => {
+  await load(t)
+  await t.throwsAsync(load(t, { refreshCache: true, exclude: [] }))
+  t.deepEqual(await load(t), EXPECTED)
+})
+
+test.serial('does not load excluded types from cache', async (t) => {
+  await load(t)
+  t.deepEqual(await load(t, { exclude: ['secret', 'post'] }), { movie: EXPECTED.movie })
+  t.is(t.context.requests.length, 5)
+})
+
 test.serial('does not write cache when it is disabled', async (t) => {
   t.deepEqual(await load(t, { useCache: false }), EXPECTED)
   t.deepEqual(fs.readdirSync(t.context.varDir), [])
