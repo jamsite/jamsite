@@ -10,6 +10,8 @@ const MemoryCache = require('./memory-cache')
 const Watcher = require('./watcher')
 const conventions = require('./jamsite-conventions')
 const buildSite = require('./build')
+const getApiHandler = require('./handlers/handler-api')
+const errorPage = require('./error-page')
 const { isPromise } = require('./page-template/maybe-promise')
 
 const EVENT_READY = 'ready'
@@ -126,6 +128,15 @@ class Jamsite extends EventEmitter {
 
   async build (options) {
     return buildSite(this, options)
+  }
+
+  getApiHandler () {
+    return getApiHandler(this)
+  }
+
+  // used when the site has no own 404 page
+  notFoundPage (url) {
+    return errorPage('The requested path could not be found.', 404)
   }
 
   getMiddleware () {

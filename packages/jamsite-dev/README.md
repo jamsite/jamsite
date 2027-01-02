@@ -31,6 +31,16 @@ Open Browsersync url from output in a browser (http://localhost:3000):
  --------------------------------------
  ```
 
+## Live changes
+
+The browser reloads when you change pages, partials, helpers or data. API files in `src/api/`, and the files in `src/` that they require, are also loaded again, so there is no need to restart the server. When an API file can't be loaded, the browser shows the error until you fix it.
+
+Changes in `jamsite-config.js`, `src/middleware.js` and `src/plugins/` still need a restart.
+
+## Missing pages
+
+A url that doesn't exist shows which file to create for it, with an example. Sites with their own 404 page (`errors.404` in `jamsite-config.js`) show that one instead.
+
 ## Chrome DevTools workspace
 
 Chrome 136+ can save the changes you make in DevTools to the files of your site. Open the site on `localhost`, then in DevTools go to Sources > Workspaces, press Connect next to the site folder and allow Chrome to access it. Files that a bundler or a template generates can't be mapped back to their source this way.
@@ -39,7 +49,4 @@ Jamsite-dev tells Chrome where the folder is at `/.well-known/appspecific/com.ch
 
 ## TODO
 
-- :heavy_check_mark: pluggable asset bundler (webpack, rollup)
-- restart server on api changes
-- dev mode custom error page with mini tutorial
 - dev api, e.g. create new page interface from default 404 page

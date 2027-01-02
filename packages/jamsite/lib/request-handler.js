@@ -1,10 +1,9 @@
-const getApiHandler = require('./handlers/handler-api')
 const getStaticHandler = require('./handlers/handler-static')
 const getPagesHandler = require('./handlers/handler-pages')
 const getDefaultHandler = require('./handlers/handler-default')
 
 module.exports = function getRequestHandler (jamsite) {
-  const apiHandler = getApiHandler(jamsite)
+  const apiHandler = jamsite.getApiHandler()
   const pagesHandler = getPagesHandler(jamsite)
   const staticHandler = getStaticHandler(jamsite)
   const defaultHandler = getDefaultHandler(jamsite)

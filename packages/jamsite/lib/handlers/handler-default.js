@@ -1,5 +1,3 @@
-const errorPage = require('../error-page')
-
 module.exports = function getDefaultHandler (jamsite) {
   const errorsConfig = jamsite.config.errors || {}
 
@@ -11,7 +9,7 @@ module.exports = function getDefaultHandler (jamsite) {
     }
 
     const code = 404
-    let content = errorPage('The requested path could not be found.', code)
+    let content
 
     if (page404) {
       const page = await jamsite.pageByUrl(page404)
@@ -21,6 +19,8 @@ module.exports = function getDefaultHandler (jamsite) {
       } else {
         throw new Error('Failed loading 404 error page!')
       }
+    } else {
+      content = jamsite.notFoundPage(req.url)
     }
 
     res.writeHead(code, headers)
