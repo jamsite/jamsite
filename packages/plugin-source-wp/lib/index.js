@@ -25,7 +25,7 @@ async function loadWpData (jamsite, options) {
   // read data from stale cache unless configured otherwise
   const cacheDir = path.join(jamsite.config.paths.var, 'plugin-source-wp')
   const cachedData = (useCache && !refreshCache)
-    ? readFromCache(cacheDir)
+    ? readFromCache(cacheDir, exclude)
     : false
 
   // use cachedData or fetch data from wp endpoint
@@ -48,7 +48,7 @@ function importData (jamsite, data) {
   }
 }
 
-function readFromCache (cacheDir) {
+function readFromCache (cacheDir, exclude) {
   if (!fs.existsSync(cacheDir)) return false
 
   const files = fs.readdirSync(cacheDir)
@@ -57,19 +57,40 @@ function readFromCache (cacheDir) {
   if (!files.length) return false
 
   const res = {}
-  files.forEach((filePath) => {
-    const { name } = path.parse(filePath)
-    res[name] = JSON.parse(
-      fs.readFileSync(filePath, { encoding: 'utf8' })
-    )
-  })
+  try {
+    files.forEach((filePath) => {
+      const { name } = path.parse(filePath)
+      if (exclude.includes(name)) return
+      res[name] = JSON.parse(
+        fs.readFileSync(filePath, { encoding: 'utf8' })
+      )
+    })
+  } catch (e) {
+    // another server process is replacing the cache right now
+    if (e.code === 'ENOENT') return false
+    throw e
+  }
   return res
 }
 
+// Replaces the whole cache, so that content types which are gone don't come back.
+// It is written aside first: a cache that exists is always complete.
 function saveToCache (data, cacheDir) {
-  fs.mkdirSync(cacheDir, { recursive: true })
-  for (const name in data) {
-    const fsPath = path.join(cacheDir, `${name}.json`)
-    fs.writeFileSync(fsPath, JSON.stringify(data[name], null, 2))
+  const newDir = `${cacheDir}-${process.pid}`
+  try {
+    fs.rmSync(newDir, { recursive: true, force: true })
+    fs.mkdirSync(newDir, { recursive: true })
+    for (const name in data) {
+      const fsPath = path.join(newDir, `${name}.json`)
+      fs.writeFileSync(fsPath, JSON.stringify(data[name], null, 2))
+    }
+
+    fs.rmSync(cacheDir, { recursive: true, force: true })
+    fs.renameSync(newDir, cacheDir)
+  } catch (e) {
+    // another server process has just saved the same data
+    if (!['ENOTEMPTY', 'EEXIST'].includes(e.code)) throw e
+  } finally {
+    fs.rmSync(newDir, { recursive: true, force: true })
   }
 }

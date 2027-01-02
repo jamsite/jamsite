@@ -73,6 +73,11 @@ class Router {
         )
       }
     }
+
+    // A catch-all of the default language, which has no prefix, also matches
+    // urls of other languages, so theirs go first. Sorting keeps the order
+    // within a language.
+    this.dynamicRoutes.sort((a, b) => b.target.prefixed - a.target.prefixed)
   }
 
   // url of a page the way it should be linked to
@@ -94,6 +99,7 @@ class Router {
       pageTemplate,
       route,
       locale,
+      prefixed: prefix !== '/',
       path: normalizePath(pageName, pagePath, basePath)
     }
 
