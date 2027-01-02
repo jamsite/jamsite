@@ -52,7 +52,6 @@ function removeCruft (entity) {
 function normalizeTitle (entity) {
   if (typeof entity.title !== 'object') return
   entity.title = entity.title.rendered
-  delete entity.title.rendered
 }
 
 function normalizeAcf (entity) {
