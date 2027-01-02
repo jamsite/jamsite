@@ -4,6 +4,9 @@ const { PageTemplate } = require('@jamsite/jamsite')
 
 const SITEMAP_XML = 'sitemap.xml'
 
+// the template always lists the home page as the site root, and the other files are not pages
+const EXCLUDED_FILES = ['index.html', 'robots.txt', SITEMAP_XML]
+
 const template = fs.readFileSync(
   path.join(__dirname, 'sitemap.xml.hbs'),
   { encoding: 'utf8' }
@@ -24,8 +27,11 @@ module.exports = {
 }
 
 async function addSitemapXmlPage (jamsite, options) {
+  const excludedUrls = EXCLUDED_FILES.map(
+    (file) => `${jamsite.config.basePath}/${file}`.replace(/\/\/+/g, '/')
+  )
   const staticUrls = jamsite.router.getStaticUrls()
-  delete staticUrls[`/${SITEMAP_XML}`]
+    .filter((url) => !excludedUrls.includes(url))
   const data = Object.assign({}, options, { staticUrls })
 
   // fixme: regular jamsite.addPageTemplate does not work here try to use it again
