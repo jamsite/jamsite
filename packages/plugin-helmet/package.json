@@ -1,6 +1,6 @@
 {
   "name": "@jamsite/plugin-helmet",
-  "version": "0.0.40",
+  "version": "0.0.41",
   "description": "Add security HTTP headers with helmet middleware.",
   "main": "index.js",
   "directories": {
@@ -17,7 +17,7 @@
   "author": "Aleksandr Tsertkov <tsertkov@gmail.com>",
   "license": "MIT",
   "devDependencies": {
-    "@jamsite/jamsite": "^0.0.40"
+    "@jamsite/jamsite": "^0.0.41"
   },
   "ava": {
     "files": [

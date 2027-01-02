@@ -1,6 +1,6 @@
 {
   "name": "@jamsite/plugin-transform-wp",
-  "version": "0.0.40",
+  "version": "0.0.41",
   "description": "Jamsite plugin transforming Wordpress site json data.",
   "main": "./lib",
   "directories": {
