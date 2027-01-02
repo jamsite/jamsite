@@ -72,26 +72,7 @@ A page that fails to render is reported and the rest of the site is still built.
 
 ## TODO
 
-- :heavy_check_mark: implement frontmatter rewrite rules handling
-- :heavy_check_mark: implement custom destination file path handling
-- :heavy_check_mark: impement multifile handling
-- :heavy_check_mark: setup test system
-- :heavy_check_mark: support for api and file system routing
-- :heavy_check_mark: use micro programmatically
-- :heavy_check_mark: split jamsite and jamsite-dev
-- :heavy_check_mark: pluggable server middleware (gzip, html minification, etc)
-- :heavy_check_mark: static templates (dynamic frontmatter, but static page content)
-- :heavy_check_mark: support toml for data-static files
-- :heavy_check_mark: windows support
-- :heavy_check_mark: pluggable core
-- :heavy_check_mark: support jamsite-config
-- :heavy_check_mark: task runner
-- :heavy_check_mark: support .env
-- :heavy_check_mark: config: error pages, headers, redirects, rewrite, etc.
-- :heavy_check_mark: save generated pages as static files
 - i18n concept (locale aware templates, locale aware data)
-- :heavy_check_mark: data explorer (`jamsite data` repl)
-- fix premature ready event in chokidar
 
 ## Performance
 
