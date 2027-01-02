@@ -9,8 +9,7 @@ const STARTERS = [
   'hello-world',
   'empty',
   'webpack',
-  'rollup',
-  'glitch-com-hello-world'
+  'rollup'
 ]
 
 function usage () {

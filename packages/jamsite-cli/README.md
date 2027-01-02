@@ -34,7 +34,7 @@ Options:
 
 `jamsite new my-site [template]` downloads a starter into `my-site` (which must be empty or missing) and renames its package.
 
-Templates: `hello-world` (default), `empty`, `webpack`, `rollup`, `glitch-com-hello-world`, or any GitHub repository as `owner/repo`. Needs `tar` on the PATH (built into macOS, Linux and Windows 10+).
+Templates: `hello-world` (default), `empty`, `webpack`, `rollup`, or any GitHub repository as `owner/repo`. Needs `tar` on the PATH (built into macOS, Linux and Windows 10+).
 
 ### jamsite data
 
