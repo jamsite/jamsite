@@ -15,7 +15,12 @@
   "workspaces": [
     "packages/jamsite",
     "packages/jamsite-dev",
-    "packages/jamsite-cli"
+    "packages/jamsite-cli",
+    "packages/plugin-helmet",
+    "packages/plugin-robots-txt",
+    "packages/plugin-sitemap-xml",
+    "packages/plugin-source-wp",
+    "packages/plugin-transform-wp"
   ],
   "scripts": {
     "lint": "standard --verbose | snazzy",

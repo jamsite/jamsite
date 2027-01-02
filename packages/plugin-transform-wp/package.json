@@ -1,6 +1,6 @@
 {
   "name": "@jamsite/plugin-transform-wp",
-  "version": "0.0.5",
+  "version": "0.0.40",
   "description": "Jamsite plugin transforming Wordpress site json data.",
   "main": "./lib",
   "directories": {
@@ -8,9 +8,7 @@
     "test": "test"
   },
   "scripts": {
-    "lint": "standard --verbose | snazzy",
-    "test": "npm run lint && ava",
-    "preversion": "npm test"
+    "test": "ava"
   },
   "keywords": [
     "jamstack",
@@ -19,11 +17,6 @@
   ],
   "author": "Aleksandr Tsertkov <tsertkov@gmail.com>",
   "license": "MIT",
-  "devDependencies": {
-    "ava": "^8.6.1",
-    "snazzy": "^9.0.0",
-    "standard": "^17.1.2"
-  },
   "ava": {
     "files": [
       "test/**/*.js",
@@ -32,21 +25,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jamsite/plugin-transform-wp.git"
+    "url": "git+https://github.com/jamsite/jamsite.git",
+    "directory": "packages/plugin-transform-wp"
   },
   "bugs": {
-    "url": "https://github.com/jamsite/plugin-transform-wp/issues"
+    "url": "https://github.com/jamsite/jamsite/issues"
   },
-  "homepage": "https://github.com/jamsite/plugin-transform-wp#readme",
+  "homepage": "https://github.com/jamsite/jamsite/tree/master/packages/plugin-transform-wp#readme",
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
-  },
-  "overrides": {
-    "@mapbox/node-pre-gyp": {
-      "tar": "^8.2.0"
-    },
-    "@vercel/nft": {
-      "glob": "^15.0.21"
-    }
   }
 }

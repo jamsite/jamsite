@@ -12,9 +12,13 @@ const files = workspaces.map((dir) => path.join(root, dir, 'package.json'))
 const packages = files.map((file) => JSON.parse(fs.readFileSync(file, 'utf8')))
 const names = packages.map(({ name }) => name)
 
-// packages that depend on each other are released together
-function internalDeps ({ dependencies = {} }) {
-  return Object.keys(dependencies).filter((name) => names.includes(name))
+// Packages that depend on each other are released together. Plugins have the
+// core in devDependencies, which has to match or npm installs it from the
+// registry and tests run against the published version.
+function internalDeps (pkg) {
+  return [pkg.dependencies, pkg.devDependencies].filter(Boolean).flatMap((deps) =>
+    Object.keys(deps).filter((name) => names.includes(name)).map((name) => ({ deps, name }))
+  )
 }
 
 function check (tag) {
@@ -27,9 +31,9 @@ function check (tag) {
     if (pkg.version !== version) {
       problems.push(`${pkg.name} has version ${pkg.version}, expected ${version}`)
     }
-    for (const name of internalDeps(pkg)) {
-      if (pkg.dependencies[name] !== `^${version}`) {
-        problems.push(`${pkg.name} depends on ${name} ${pkg.dependencies[name]}, expected ^${version}`)
+    for (const { deps, name } of internalDeps(pkg)) {
+      if (deps[name] !== `^${version}`) {
+        problems.push(`${pkg.name} depends on ${name} ${deps[name]}, expected ^${version}`)
       }
     }
   }
@@ -43,8 +47,8 @@ function check (tag) {
 function sync () {
   packages.forEach((pkg, i) => {
     pkg.version = version
-    for (const name of internalDeps(pkg)) {
-      pkg.dependencies[name] = `^${version}`
+    for (const { deps, name } of internalDeps(pkg)) {
+      deps[name] = `^${version}`
     }
     fs.writeFileSync(files[i], JSON.stringify(pkg, null, 2) + '\n')
   })
