@@ -1,0 +1,55 @@
+{
+  "name": "@jamsite/plugin-robots-txt",
+  "version": "0.0.3",
+  "description": "Creates robots.txt page",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "lint": "standard --verbose | snazzy",
+    "test": "npm run lint && ava",
+    "preversion": "npm test"
+  },
+  "keywords": [
+    "jamstack",
+    "jamstack-plugin",
+    "robots.txt"
+  ],
+  "author": "Aleksandr Tsertkov <tsertkov@gmail.com>",
+  "license": "MIT",
+  "devDependencies": {
+    "@jamsite/jamsite": "^0.0.39",
+    "ava": "^8.6.1",
+    "snazzy": "^9.0.0",
+    "standard": "^17.1.2"
+  },
+  "ava": {
+    "files": [
+      "test/**/*.js",
+      "!test/fixtures/**"
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jamsite/plugin-robots-txt.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jamsite/plugin-robots-txt/issues"
+  },
+  "homepage": "https://github.com/jamsite/plugin-robots-txt#readme",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "peerDependencies": {
+    "@jamsite/jamsite": "0.x"
+  },
+  "overrides": {
+    "@mapbox/node-pre-gyp": {
+      "tar": "^8.2.0"
+    },
+    "@vercel/nft": {
+      "glob": "^15.0.21"
+    }
+  }
+}
