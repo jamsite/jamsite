@@ -36,9 +36,9 @@ test.before((t) => {
 
 test.after.always(() => server && server.kill())
 
-function get (pathname) {
+function get (pathname, headers) {
   return new Promise((resolve, reject) => {
-    const options = { host: '127.0.0.1', port, path: pathname, agent: false, timeout: 5000 }
+    const options = { host: '127.0.0.1', port, path: pathname, headers, agent: false, timeout: 5000 }
     const req = http.get(options, (res) => {
       let body = ''
       res.setEncoding('utf8')
@@ -60,6 +60,15 @@ test('serves a static file', async (t) => {
 
 test('serves an api endpoint', async (t) => {
   t.deepEqual(await get('/ping'), { status: 200, body: '{"pong":true}' })
+})
+
+test('serves the Chrome DevTools workspace', async (t) => {
+  const { status, body } = await get(
+    '/.well-known/appspecific/com.chrome.devtools.json',
+    { host: `localhost:${port}` }
+  )
+  t.is(status, 200)
+  t.is(JSON.parse(body).workspace.root, path.join(__dirname, 'fixtures', 'site'))
 })
 
 test('responds with the rendered error when an api endpoint throws', async (t) => {

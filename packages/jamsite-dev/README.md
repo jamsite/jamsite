@@ -31,6 +31,12 @@ Open Browsersync url from output in a browser (http://localhost:3000):
  --------------------------------------
  ```
 
+## Chrome DevTools workspace
+
+Chrome 136+ can save the changes you make in DevTools to the files of your site. Open the site on `localhost`, then in DevTools go to Sources > Workspaces, press Connect next to the site folder and allow Chrome to access it. Files that a bundler or a template generates can't be mapped back to their source this way.
+
+Jamsite-dev tells Chrome where the folder is at `/.well-known/appspecific/com.chrome.devtools.json`. It only answers requests from your own computer, and `jamsite start` doesn't have this at all. To send something else, for example the path on the host when the site runs in a container, put your own file at that path in `src/public/`.
+
 ## TODO
 
 - :heavy_check_mark: pluggable asset bundler (webpack, rollup)
