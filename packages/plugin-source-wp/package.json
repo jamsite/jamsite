@@ -1,0 +1,37 @@
+{
+  "name": "@jamsite/plugin-source-wp",
+  "version": "0.0.40",
+  "description": "Read Wordpress site data with rest api",
+  "main": "./lib",
+  "directories": {
+    "lib": "lib",
+    "test": "test"
+  },
+  "scripts": {
+    "test": "ava"
+  },
+  "keywords": [
+    "jamstack",
+    "jamstack-plugin"
+  ],
+  "author": "Aleksandr Tsertkov <tsertkov@gmail.com>",
+  "license": "MIT",
+  "ava": {
+    "files": [
+      "test/**/*.js",
+      "!test/fixtures/**"
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jamsite/jamsite.git",
+    "directory": "packages/plugin-source-wp"
+  },
+  "bugs": {
+    "url": "https://github.com/jamsite/jamsite/issues"
+  },
+  "homepage": "https://github.com/jamsite/jamsite/tree/master/packages/plugin-source-wp#readme",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}

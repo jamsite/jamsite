@@ -15,6 +15,18 @@ Jamsite - JAMstack framework where static goes dynamic.
 | [@jamsite/jamsite-dev](packages/jamsite-dev) | Development mode with live reload |
 | [@jamsite/jamsite-cli](packages/jamsite-cli) | The `jamsite` command |
 
+### Plugins
+
+Plugins are optional, so a site installs only the ones it uses.
+
+| Plugin | Description |
+| --- | --- |
+| [@jamsite/plugin-helmet](packages/plugin-helmet) | Security HTTP headers |
+| [@jamsite/plugin-robots-txt](packages/plugin-robots-txt) | `robots.txt` page |
+| [@jamsite/plugin-sitemap-xml](packages/plugin-sitemap-xml) | `sitemap.xml` page |
+| [@jamsite/plugin-source-wp](packages/plugin-source-wp) | Loads data from the WordPress REST API |
+| [@jamsite/plugin-transform-wp](packages/plugin-transform-wp) | Cleans up WordPress data and restores references |
+
 ## Usage
 
 Jamsite needs Node.js 20.19+ or 22.12+. The latest LTS release is recommended.

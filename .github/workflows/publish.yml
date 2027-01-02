@@ -52,7 +52,9 @@ jobs:
     - name: Publish packages
       run: |
         version="${GITHUB_REF_NAME#v}"
-        for name in jamsite jamsite-dev jamsite-cli; do
+        for name in jamsite jamsite-dev jamsite-cli \
+          plugin-helmet plugin-robots-txt plugin-sitemap-xml \
+          plugin-source-wp plugin-transform-wp; do
           if [ -n "$(npm view "@jamsite/$name@$version" version 2>/dev/null)" ]; then
             echo "@jamsite/$name@$version is already published"
           else

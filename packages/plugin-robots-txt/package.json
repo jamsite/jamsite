@@ -1,0 +1,43 @@
+{
+  "name": "@jamsite/plugin-robots-txt",
+  "version": "0.0.40",
+  "description": "Creates robots.txt page",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "ava"
+  },
+  "keywords": [
+    "jamstack",
+    "jamstack-plugin",
+    "robots.txt"
+  ],
+  "author": "Aleksandr Tsertkov <tsertkov@gmail.com>",
+  "license": "MIT",
+  "devDependencies": {
+    "@jamsite/jamsite": "^0.0.40"
+  },
+  "ava": {
+    "files": [
+      "test/**/*.js",
+      "!test/fixtures/**"
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jamsite/jamsite.git",
+    "directory": "packages/plugin-robots-txt"
+  },
+  "bugs": {
+    "url": "https://github.com/jamsite/jamsite/issues"
+  },
+  "homepage": "https://github.com/jamsite/jamsite/tree/master/packages/plugin-robots-txt#readme",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "peerDependencies": {
+    "@jamsite/jamsite": "0.x"
+  }
+}

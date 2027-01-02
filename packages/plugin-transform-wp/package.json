@@ -1,0 +1,38 @@
+{
+  "name": "@jamsite/plugin-transform-wp",
+  "version": "0.0.40",
+  "description": "Jamsite plugin transforming Wordpress site json data.",
+  "main": "./lib",
+  "directories": {
+    "lib": "lib",
+    "test": "test"
+  },
+  "scripts": {
+    "test": "ava"
+  },
+  "keywords": [
+    "jamstack",
+    "jamstack-plugin",
+    "transform-wp"
+  ],
+  "author": "Aleksandr Tsertkov <tsertkov@gmail.com>",
+  "license": "MIT",
+  "ava": {
+    "files": [
+      "test/**/*.js",
+      "!test/fixtures/**"
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jamsite/jamsite.git",
+    "directory": "packages/plugin-transform-wp"
+  },
+  "bugs": {
+    "url": "https://github.com/jamsite/jamsite/issues"
+  },
+  "homepage": "https://github.com/jamsite/jamsite/tree/master/packages/plugin-transform-wp#readme",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}
