@@ -1,6 +1,6 @@
 {
   "name": "@jamsite/jamsite-cli",
-  "version": "0.0.39",
+  "version": "0.0.40",
   "description": "Jamsite cli - JAMstack framework cli interface",
   "main": "index.js",
   "directories": {

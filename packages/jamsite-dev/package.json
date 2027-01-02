@@ -1,6 +1,6 @@
 {
   "name": "@jamsite/jamsite-dev",
-  "version": "0.0.39",
+  "version": "0.0.40",
   "description": "Jamsite - JAMstack framework (development mode)",
   "main": "./lib",
   "directories": {
@@ -21,7 +21,7 @@
     "node": "^20.19.0 || >=22.12.0"
   },
   "dependencies": {
-    "@jamsite/jamsite": "^0.0.39",
+    "@jamsite/jamsite": "^0.0.40",
     "browser-sync": "^3.0.4"
   },
   "ava": {
