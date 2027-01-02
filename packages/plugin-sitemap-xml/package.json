@@ -1,6 +1,6 @@
 {
   "name": "@jamsite/plugin-sitemap-xml",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Creates sitemap.xml page",
   "main": "index.js",
   "directories": {
