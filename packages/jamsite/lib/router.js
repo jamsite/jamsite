@@ -3,12 +3,26 @@ const { match: pathMatch } = require('path-to-regexp')
 
 const INDEX_FILE = 'index.html'
 
-function createMatch (pageTemplate, thisContext = null, requestParams = {}) {
+function createMatch ({ pageTemplate, route, locale, alternates }, requestParams = {}) {
   return {
     pageTemplate,
-    thisContext,
-    requestParams
+    thisContext: route.$thisContext ?? null,
+    requestParams,
+    locale,
+    alternates
   }
+}
+
+// Links pages which are translations of each other. Pages of a collection
+// are translations when their paths differ only in the language prefix.
+function linkAlternates (alternates, { name, locale, route, isCollection }, path) {
+  if (locale === undefined) return undefined
+
+  const key = JSON.stringify(isCollection ? [name, route.path] : [name])
+  if (!alternates.has(key)) alternates.set(key, [])
+  const pages = alternates.get(key)
+  pages.push({ locale, path })
+  return pages
 }
 
 function normalizePath (pageName, pagePath, basePath = '/') {
@@ -37,47 +51,68 @@ class Router {
 
   constructor (options) {
     this.basePath = options.basePath
+    this.cleanUrls = options.cleanUrls === true
   }
 
-  setPageTemplates (pageTemplates) {
+  // pages: [{ pageTemplate, route }], multilingual sites also set
+  // `name`, `locale` and `prefix`
+  setPages (pages) {
     this.staticRoutes = {}
     this.dynamicRoutes = []
+    const alternates = new Map()
 
-    pageTemplates.forEach((pageTemplate) => {
-      if (Array.isArray(pageTemplate.route)) {
-        pageTemplate.route.forEach((route) => this.addRoute(route, pageTemplate))
-      } else {
-        this.addRoute(pageTemplate.route, pageTemplate)
+    for (const { pageTemplate, route: pageRoute, name, locale, prefix } of pages) {
+      const isCollection = Array.isArray(pageRoute)
+
+      for (const route of isCollection ? pageRoute : [pageRoute]) {
+        const target = this.addRoute(route, pageTemplate, { locale, prefix })
+        target.alternates = linkAlternates(
+          alternates,
+          { name, locale, route, isCollection },
+          this.cleanPath(target.path)
+        )
       }
-    })
+    }
   }
 
-  addRoute (route, pageTemplate) {
+  // url of a page the way it should be linked to
+  cleanPath (pagePath) {
+    if (pagePath.endsWith('/' + INDEX_FILE)) {
+      return pagePath.slice(0, -INDEX_FILE.length)
+    }
+    return this.cleanUrls ? pagePath.replace(/\.html$/, '') : pagePath
+  }
+
+  addRoute (route, pageTemplate, { locale, prefix = '/' } = {}) {
     const { pageName } = pageTemplate
     const { rewrite, path: pagePath } = route
+
+    const basePath = this.basePath + prefix
 
     // route target object
     const target = {
       pageTemplate,
-      route
+      route,
+      locale,
+      path: normalizePath(pageName, pagePath, basePath)
     }
 
-    const normalizedPath = normalizePath(pageName, pagePath, this.basePath)
-    this.addStaticRoute(normalizedPath, target)
+    this.addStaticRoute(target.path, target)
 
-    if (!rewrite) return
+    if (rewrite) {
+      for (const pattern of Array.isArray(rewrite) ? rewrite : [rewrite]) {
+        this.addDynamicRoute(normalizePath(pageName, pattern, basePath), target)
+      }
+    }
 
-    Array.isArray(rewrite)
-      ? rewrite.forEach((rewrite) => this.addDynamicRoute(pageName, rewrite, target))
-      : this.addDynamicRoute(pageName, rewrite, target)
+    return target
   }
 
   addStaticRoute (normalizedPath, target) {
     this.staticRoutes[normalizedPath] = target
   }
 
-  addDynamicRoute (pageName, rewrite, target) {
-    const normalizedPath = normalizePath(pageName, rewrite, this.basePath)
+  addDynamicRoute (normalizedPath, target) {
     const match = pathMatch(normalizedPath, { strict: true, decode: decodeURIComponent })
     this.dynamicRoutes.push({ match, target, path: normalizedPath })
   }
@@ -92,19 +127,21 @@ class Router {
 
   matchStatic (url) {
     const pagePath = url.endsWith('/') ? url + INDEX_FILE : url
-    if (!(pagePath in this.staticRoutes)) {
-      return null
+    if (pagePath in this.staticRoutes) {
+      return createMatch(this.staticRoutes[pagePath])
     }
-    const { pageTemplate, route } = this.staticRoutes[pagePath]
-    return createMatch(pageTemplate, route.$thisContext)
+
+    const htmlPath = pagePath + '.html'
+    return this.cleanUrls && htmlPath in this.staticRoutes
+      ? createMatch(this.staticRoutes[htmlPath])
+      : null
   }
 
   matchDynamic (url) {
     for (const { match, target } of this.dynamicRoutes) {
       const result = match(url)
       if (result) {
-        const { pageTemplate, route } = target
-        return createMatch(pageTemplate, route.$thisContext, result.params)
+        return createMatch(target, result.params)
       }
     }
 

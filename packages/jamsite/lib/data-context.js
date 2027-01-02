@@ -54,6 +54,10 @@ class DataContext {
     }
   }
 
+  loadDynamic (name, load) {
+    this.addDynamic(name, load())
+  }
+
   removeStatic (name) {
     this.unlink(name)
     delete this.static[name]

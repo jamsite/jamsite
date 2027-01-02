@@ -27,8 +27,12 @@ test.before(() => {
 test.after.always(() => site && fs.rmSync(site, { recursive: true, force: true, maxRetries: 5 }))
 
 function jamsite (...args) {
+  return jamsiteIn(site, ...args)
+}
+
+function jamsiteIn (cwd, ...args) {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [BIN, ...args], { cwd: site })
+    const child = spawn(process.execPath, [BIN, ...args], { cwd })
     let output = ''
     child.stdout.on('data', (chunk) => { output += chunk })
     child.stderr.on('data', (chunk) => { output += chunk })
@@ -88,4 +92,17 @@ test('an unknown command fails', async (t) => {
   const { code, output } = await jamsite('nope')
   t.is(code, 1)
   t.regex(output, /Unknown command "nope"/)
+})
+
+test('build fails when translations are missing', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jamsite-cli-i18n-'))
+  t.teardown(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }))
+  fs.cpSync(site, dir, { recursive: true, filter: (file) => path.basename(file) !== 'dest' })
+  fs.writeFileSync(path.join(dir, 'jamsite-config.js'), "module.exports = { i18n: { locales: ['en', 'et'] } }\n")
+  fs.writeFileSync(path.join(dir, 'src', 'data-static', 'home.en.json'), '{"title": "Hello"}')
+
+  const { code, output } = await jamsiteIn(dir, 'build')
+  t.is(code, 1)
+  t.regex(output, /Missing translations \(1\):\n {2}et: home\n/)
+  t.true(fs.existsSync(path.join(dir, 'dest', 'et', 'index.html')))
 })

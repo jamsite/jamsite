@@ -6,6 +6,8 @@ const Router = require('./router')
 const Plugins = require('./plugins')
 const assemblePageHeaders = require('./assemble-page-headers')
 const DataContext = require('./data-context')
+const I18n = require('./i18n')
+const I18nDataContext = require('./i18n-data-context')
 const MemoryCache = require('./memory-cache')
 const Watcher = require('./watcher')
 const conventions = require('./jamsite-conventions')
@@ -33,7 +35,8 @@ class Jamsite extends EventEmitter {
     this.pageTemplatePromises = {}
     this.config = this.initConfig(sitePath)
     this.handlebars = Handlebars.create()
-    this.dataContext = new DataContext()
+    this.i18n = this.config.i18n ? new I18n(this.config.i18n) : null
+    this.dataContext = this.i18n ? new I18nDataContext(this.i18n) : new DataContext()
     this.pageCache = new MemoryCache(PAGE_CACHE_SIZE)
     this.router = this.initRouter()
     this.plugins = this.initPlugins()
@@ -42,7 +45,8 @@ class Jamsite extends EventEmitter {
 
   initRouter () {
     return new Router({
-      basePath: this.config.basePath
+      basePath: this.config.basePath,
+      cleanUrls: this.config.static.cleanUrls
     })
   }
 
@@ -164,15 +168,27 @@ class Jamsite extends EventEmitter {
     if (onlyIfReady && !this.ready) return
 
     // wait until all page templates are loaded
-    const pageTemplates = await Promise.all(Object.values(this.pageTemplatePromises))
-    const data = this.dataContext.data()
-
-    // assemble routes for all page templates
-    await Promise.all(
-      pageTemplates.map(pageTemplate => pageTemplate.assembleRoute(data))
+    const pageTemplates = await Promise.all(
+      Object.entries(this.pageTemplatePromises)
+        .map(async ([name, pageTemplate]) => [name, await pageTemplate])
     )
 
-    this.router.setPageTemplates(pageTemplates)
+    // a multilingual site has a page per language
+    const pages = this.i18n
+      ? this.i18n.resolvePages(pageTemplates)
+      : pageTemplates.map(([name, pageTemplate]) => ({ name, pageTemplate }))
+
+    // assemble routes for all pages
+    this.router.setPages(await Promise.all(pages.map(async (page) => {
+      const { locale, pageTemplate } = page
+      const systemData = this.i18n ? { $: { locale } } : {}
+      return {
+        ...page,
+        prefix: this.i18n ? this.i18n.prefix(locale) : undefined,
+        route: await pageTemplate.resolveRoute(this.dataContext.data(systemData, locale))
+      }
+    })))
+
     this.pageCache.clear()
     await this.plugins.callOnAfterUpdateRoutes()
   }
@@ -203,9 +219,39 @@ class Jamsite extends EventEmitter {
     await this.plugins.callOnAfterLoadRes()
   }
 
-  assemblePageData (url, params, frontmatter) {
+  // home page of a language
+  localePath (locale) {
+    return (this.config.basePath + this.i18n.prefix(locale)).replace(/\/\/+/g, '/')
+  }
+
+  // what templates of a multilingual site know about the language of a page
+  i18nData ({ locale = this.i18n.defaultLocale, alternates = [] }) {
+    const siteUrl = this.config.url.replace(/\/+$/, '')
+    return {
+      locale,
+      localePath: this.localePath(locale),
+      alternates: alternates.map((page) => ({
+        ...page,
+        url: siteUrl + page.path,
+        current: page.locale === locale
+      }))
+    }
+  }
+
+  // the same page in the language of the requested url
+  localizeUrl (pageUrl, requestUrl) {
+    if (!this.i18n) return pageUrl
+
+    const locale = this.i18n.localeByUrl(requestUrl, this.config.basePath)
+    const { alternates = [] } = this.router.matchUrl(pageUrl) || {}
+    const page = alternates.find((page) => page.locale === locale)
+    return page ? page.path : pageUrl
+  }
+
+  assemblePageData (url, { requestParams: params, ...match }, frontmatter) {
     const systemData = {
       $: {
+        ...(this.i18n && this.i18nData(match)),
         request: {
           url,
           params
@@ -220,7 +266,8 @@ class Jamsite extends EventEmitter {
     return this.dataContext.data(
       frontmatter && typeof frontmatter.data === 'object'
         ? Object.assign({}, frontmatter.data, systemData)
-        : Object.assign({}, systemData)
+        : Object.assign({}, systemData),
+      match.locale
     )
   }
 
@@ -250,10 +297,10 @@ class Jamsite extends EventEmitter {
   }
 
   async renderPage (url, match) {
-    const { pageTemplate, requestParams, thisContext } = match
+    const { pageTemplate, thisContext } = match
 
     let frontmatter = pageTemplate.resolveFrontmatter(
-      this.assemblePageData(url, requestParams),
+      this.assemblePageData(url, match),
       thisContext
     )
     if (isPromise(frontmatter)) {
@@ -265,7 +312,7 @@ class Jamsite extends EventEmitter {
       ? pageTemplate.template
       : pageTemplate.renderTemplate(
         this.handlebars,
-        this.assemblePageData(url, requestParams, frontmatter)
+        this.assemblePageData(url, match, frontmatter)
       )
 
     return {

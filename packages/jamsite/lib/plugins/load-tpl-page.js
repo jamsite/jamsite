@@ -26,7 +26,9 @@ function removePage (jamsite, name) {
 }
 
 function addPage (jamsite, name, relFilePath, filePath) {
-  const pageTemplate = loadPageTemplate(name, relFilePath, filePath)
+  // about.et.html is the page about.html in another language
+  const pageName = jamsite.i18n ? jamsite.i18n.parseName(name).name : name
+  const pageTemplate = loadPageTemplate(pageName, relFilePath === name, filePath)
   jamsite.addPageTemplate(name, pageTemplate)
 }
 
@@ -38,9 +40,7 @@ function pageNameByFile (relFilePath) {
   return relFilePath
 }
 
-function loadPageTemplate (name, relFilePath, filePath) {
-  const noTempalte = relFilePath === name
-
+function loadPageTemplate (name, noTemplate, filePath) {
   return new Promise((resolve, reject) => {
     fs.readFile(filePath, { encoding: 'utf8' }, (err, data) => {
       if (err) {
@@ -48,7 +48,7 @@ function loadPageTemplate (name, relFilePath, filePath) {
         return
       }
 
-      resolve(new PageTemplate(name, data, noTempalte))
+      resolve(new PageTemplate(name, data, noTemplate))
     })
   })
 }
