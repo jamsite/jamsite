@@ -121,6 +121,14 @@ class Router {
     return Object.keys(this.staticRoutes)
   }
 
+  // `path` is the url to link to, `alternates` are set on multilingual sites
+  getPages () {
+    return Object.values(this.staticRoutes).map(({ path, alternates }) => ({
+      path: this.cleanPath(path),
+      alternates
+    }))
+  }
+
   getDynamicPaths () {
     return this.dynamicRoutes.map(({ path }) => path)
   }
