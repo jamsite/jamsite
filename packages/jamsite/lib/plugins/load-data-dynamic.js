@@ -18,12 +18,12 @@ function filter (fn) {
 
 function removeDataDynamic (jamsite, name, filePath) {
   jamsite.dataContext.removeDynamic(name)
-  delete require.cache[require.resolve(filePath)]
+  // the file is already gone, so it can not be resolved
+  delete require.cache[filePath]
 }
 
 function addDataDynamic (jamsite, name, filePath) {
-  const value = loadDataDynamic(filePath)
-  jamsite.dataContext.addDynamic(name, value)
+  jamsite.dataContext.loadDynamic(name, () => loadDataDynamic(filePath))
 }
 
 function loadDataDynamic (filePath) {

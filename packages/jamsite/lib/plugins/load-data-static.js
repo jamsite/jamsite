@@ -46,9 +46,8 @@ const loaders = {
   }
 }
 
-function removeDataStatic (jamsite, name, filePath) {
+function removeDataStatic (jamsite, name) {
   jamsite.dataContext.removeStatic(name)
-  delete require.cache[require.resolve(filePath)]
 }
 
 function addDataStatic (jamsite, name, filePath) {

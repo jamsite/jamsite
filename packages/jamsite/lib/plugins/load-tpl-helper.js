@@ -17,7 +17,8 @@ function filter (fn) {
 
 function removeHelper ({ handlebars }, name, filePath) {
   handlebars.unregisterHelper(name)
-  delete require.cache[require.resolve(filePath)]
+  // the file is already gone, so it can not be resolved
+  delete require.cache[filePath]
 }
 
 function addHelper ({ handlebars }, name, filePath) {

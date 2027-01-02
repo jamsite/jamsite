@@ -32,7 +32,6 @@ function parseTemplateData (pageName, templateData) {
 
 module.exports = class PageTemplate {
   // pageName
-  // route
   // parsedRoute
   // parsedFrontmatter
   // template
@@ -58,10 +57,9 @@ module.exports = class PageTemplate {
     this.noTemplate = noTemplate
   }
 
-  async assembleRoute (data) {
-    this.route = await (
-      compileFrontmatter(this.parsedRoute, ROUTE_REPEAT_KEY)(data)
-    )
+  // an array of routes for a collection page
+  async resolveRoute (data) {
+    return compileFrontmatter(this.parsedRoute, ROUTE_REPEAT_KEY)(data)
   }
 
   async assembleFrontmatter (data, thisContext) {

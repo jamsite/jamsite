@@ -68,7 +68,8 @@ module.exports = async function build (jamsite, { log = () => {} } = {}) {
     pages: [],
     publicFiles: 0,
     skipped: [],
-    errors: []
+    errors: [],
+    missingTranslations: jamsite.i18n ? jamsite.dataContext.missingTranslations() : []
   }
 
   fs.rmSync(destPath, { recursive: true, force: true })
@@ -123,15 +124,26 @@ module.exports = async function build (jamsite, { log = () => {} } = {}) {
   }
 
   if (page404) {
-    const page = await jamsite.pageByUrl(page404)
-    if (page === null) {
-      throw new Error('Failed loading 404 error page!')
+    // hosts pick the closest 404.html, so every language gets its own
+    const files = jamsite.i18n
+      ? jamsite.i18n.locales.map((locale) => ({
+        relUrl: `${jamsite.i18n.prefix(locale)}404.html`,
+        url: jamsite.localizeUrl(page404, jamsite.localePath(locale))
+      }))
+      : [{ relUrl: '/404.html', url: page404 }]
+
+    for (const { relUrl, url } of files) {
+      const page = await jamsite.pageByUrl(url)
+      if (page === null) {
+        throw new Error('Failed loading 404 error page!')
+      }
+      writeFile(path.join(destPath, relUrl), page.content)
+      headersMeta[relUrl] = { ...captureResponse(page), statusCode: 404 }
+      if (!result.pages.includes(relUrl)) {
+        result.pages.push(relUrl)
+        log(`  ${relUrl}`)
+      }
     }
-    const filePath = path.join(destPath, '404.html')
-    writeFile(filePath, page.content)
-    headersMeta['/404.html'] = { ...captureResponse(page), statusCode: 404 }
-    result.pages.push('/404.html')
-    log('  /404.html')
   }
 
   if (fs.existsSync(paths.api)) {

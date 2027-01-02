@@ -67,6 +67,15 @@ module.exports = async function commandBuild (args = [], subcommand = null) {
     `\n${result.pages.length} pages and ${result.publicFiles} public files written to ${path.relative(cwd, result.dest) || '.'}`
   )
 
+  const { missingTranslations = [] } = result
+  if (missingTranslations.length) {
+    console.error(`\nMissing translations (${missingTranslations.length}):`)
+    for (const { locale, key } of missingTranslations) {
+      console.error(`  ${locale}: ${key}`)
+    }
+    process.exitCode = 1
+  }
+
   if (result.errors.length) {
     console.error(`\n${result.errors.length} pages failed:`)
     for (const { url, error } of result.errors) {

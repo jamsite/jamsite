@@ -12,7 +12,7 @@ module.exports = function getDefaultHandler (jamsite) {
     let content
 
     if (page404) {
-      const page = await jamsite.pageByUrl(page404)
+      const page = await jamsite.pageByUrl(jamsite.localizeUrl(page404, req.url))
       if (page) {
         content = page.content
         page.setHeaders(res)

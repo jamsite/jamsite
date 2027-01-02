@@ -46,3 +46,48 @@ test('lists only pages under the base path', async (t) => {
     'https://example.com/docs/about.html'
   ])
 })
+
+test('uses clean urls', async (t) => {
+  const jamsite = new Jamsite(FIXTURE)
+  jamsite.router.cleanUrls = true
+  jamsite.addPageTemplate('blog/index.html', new PageTemplate('blog/index.html', 'Blog', false))
+  await jamsite.start()
+
+  t.deepEqual(await sitemapUrls(jamsite), [
+    'https://example.com/',
+    'https://example.com/about',
+    'https://example.com/blog/'
+  ])
+})
+
+test('lists language versions of every page', async (t) => {
+  class Multilingual extends Jamsite {
+    initConfig (sitePath) {
+      return { ...super.initConfig(sitePath), i18n: { locales: ['en', 'et'] } }
+    }
+  }
+  const jamsite = new Multilingual(FIXTURE)
+  jamsite.addPageTemplate('only.et.html', new PageTemplate('only.html', 'Ainult', false))
+  await jamsite.start()
+
+  t.deepEqual(await sitemapUrls(jamsite), [
+    'https://example.com/',
+    'https://example.com/about.html',
+    'https://example.com/et/',
+    'https://example.com/et/about.html',
+    'https://example.com/et/only.html'
+  ])
+
+  const { content } = await jamsite.pageByUrl('/sitemap.xml')
+  t.true(content.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'))
+  const entry = (url) => content.split('<url>').find((part) => part.includes(`<loc>${url}</loc>`))
+  const links = (url) => [...entry(url).matchAll(/hreflang="(.*?)" href="(.*?)"/g)].map(([, ...link]) => link)
+  const about = [
+    ['en', 'https://example.com/about.html'],
+    ['et', 'https://example.com/et/about.html']
+  ]
+  t.deepEqual(links('https://example.com/about.html'), about)
+  t.deepEqual(links('https://example.com/et/about.html'), about)
+  t.deepEqual(links('https://example.com/et/only.html'), [])
+  t.true(entry('https://example.com/et/').includes('<priority>1.0</priority>'))
+})
